@@ -1,0 +1,11 @@
+﻿CREATE CONSTRAINT device_ip IF NOT EXISTS
+FOR (d:Device)
+REQUIRE d.ip IS UNIQUE;
+
+CREATE CONSTRAINT service_id IF NOT EXISTS
+FOR (s:Service)
+REQUIRE s.id IS UNIQUE;
+
+CREATE CONSTRAINT timewindow_id IF NOT EXISTS
+FOR (w:TimeWindow)
+REQUIRE w.windowId IS UNIQUE;

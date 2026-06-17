@@ -1,0 +1,30 @@
+﻿# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Entornos y secretos
+.env
+.venv/
+
+# Datos raw y generados
+tfg-gnn/data/raw/fox/*.csv
+tfg-gnn/data/processed/**/*.csv
+tfg-gnn/data/graphids/**/*.csv
+tfg-gnn/data/gnn/*.csv
+tfg-gnn/data/gnn/*.json
+tfg-gnn/data/alerts/*.png
+
+# Modelos entrenados
+tfg-gnn/models/*.pt
+tfg-gnn/models/**/*.pt
+
+# Exports grandes de Neo4j
+tfg-neo4j/exports/*
+
+# Logs
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
