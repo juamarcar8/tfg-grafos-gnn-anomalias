@@ -1,0 +1,51 @@
+{
+  "baselineName": "edge_autoencoder_baseline_v1",
+  "originalModelPath": "models/baselines/edge_autoencoder_baseline_v1/model.pt",
+  "archivedAt": "2026-06-23T20:29:01.685933+00:00",
+  "modelType": "edge_autoencoder",
+  "architecture": {
+    "input_dim": 10,
+    "hidden_dims": [
+      32,
+      16,
+      8
+    ],
+    "activation": "relu",
+    "loss": "mse_reconstruction"
+  },
+  "featuresUsed": [
+    "flows",
+    "totalBytes",
+    "totalPackets",
+    "avgBytesPerFlow",
+    "avgPacketsPerFlow",
+    "dstPort",
+    "protoCode",
+    "logFlows",
+    "logBytes",
+    "logPackets"
+  ],
+  "threshold": 0.034444127697497606,
+  "precision": 0.9476262245666918,
+  "recall": 0.2374209383555178,
+  "f1": 0.3797086132709293,
+  "anomalyRate": 0.07875916235545488,
+  "rowsScored": 101093,
+  "anomalyRows": 7962,
+  "modelArtifactsDir": "models/baselines/edge_autoencoder_baseline_v1",
+  "dataArtifactsDir": "data/gnn/baselines/edge_autoencoder_baseline_v1",
+  "copiedModelFiles": [
+    "anomaly_threshold.json",
+    "feature_scaler.json",
+    "model.pt",
+    "training_config.json",
+    "training_metrics.json",
+    "training_summary.json"
+  ],
+  "copiedDataFiles": [
+    "gnn_anomaly_scores.csv",
+    "gnn_dataset_summary.json",
+    "gnn_inference_summary.json"
+  ],
+  "note": "Baseline neuronal de aristas. No es una GNN con message passing."
+}

@@ -1,0 +1,352 @@
+{
+  "name": "03 - Preparar dataset GNN desde Neo4j",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "672e4efa-11cd-4bb9-b930-20769d599b1f",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// CONFIGURACIÓN DEL WORKFLOW 03\n// ============================================================\n\nreturn [{ json: {\n  workflowName: \"03 - Preparar dataset GNN desde Neo4j\",\n  api: {\n    healthUrl: \"http://TFG-gnn:8000/health\",\n    prepareGnnDatasetUrl: \"http://TFG-gnn:8000/gnn/prepare-dataset\"\n  },\n  neo4j: { txUrl: \"http://TFG-neo4j:7474/db/neo4j/tx/commit\" },\n  request: { include_pyg: true, include_pyg_v2: true },\n  expected: {\n    deviceNodes: 11370,\n    serviceNodes: 29483,\n    totalNodes: 40853,\n    cleanEdgesTotal: 35776,\n    inferenceEdges: 101093,\n    maliciousEdgesInTrain: 0,\n    attackerEdgesInTrain: 0,\n    usesTorchGeometricData: true,\n    hasEdgeIndex: true,\n    hasX: true,\n    hasEdgeAttr: true,\n    usesCleanTrainMessageGraph: true,\n    validation: \"PYG V2 DATASET OK\"\n  }\n}}];"
+      },
+      "id": "ea9e58e8-cffa-4d8b-b7b2-0ea0150d92ed",
+      "name": "Configuración del Workflow 03",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1696,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"Configuración del Workflow 03\"].json.api.healthUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "b6094fc6-bf0d-4115-8c58-fdee1ab7717a",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1456,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6407f4e1-c4e5-4313-934f-4dc92424e14e",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9c2ae666-d521-4863-b0f3-c8aa159611f7",
+      "name": "¿API disponible?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1216,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 03\"].json.neo4j.txUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statements\": [\n    {\n      \"statement\": \"MATCH (d:Device) WITH count(d) AS devices MATCH (s:Service) WITH devices, count(s) AS services MATCH (w:TimeWindow) WITH devices, services, count(w) AS windows, sum(CASE WHEN coalesce(w.isTrainingCandidate, false) = true THEN 1 ELSE 0 END) AS trainingWindows MATCH ()-[r:OBSERVED_IN_WINDOW]->() WITH devices, services, windows, trainingWindows, count(r) AS observedInWindow, sum(CASE WHEN coalesce(r.isTrainingCandidate, false) = true THEN 1 ELSE 0 END) AS trainingObservedRelationships MATCH (n:NetworkSegment) WITH devices, services, windows, trainingWindows, observedInWindow, trainingObservedRelationships, count(n) AS networkSegments MATCH (p:AttackPhase) RETURN devices, services, windows, trainingWindows, observedInWindow, trainingObservedRelationships, networkSegments, count(p) AS attackPhases\"\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "7bd71401-8f79-4b0e-85a1-fcdf4fbbaff8",
+      "name": "Validar capas de análisis en Neo4j",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -960,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// COMPROBAR CAPAS DE ANÁLISIS\n// ============================================================\n\nconst expected = $node[\"Configuración del Workflow 03\"].json.expected;\nconst response = $json;\nconst errors = response.errors ?? [];\n\nif (errors.length > 0) {\n  throw new Error(`Neo4j devolvió errores validando capas: ${JSON.stringify(errors, null, 2)}`);\n}\n\nconst row = response.results?.[0]?.data?.[0]?.row;\n\nif (!row) {\n  throw new Error(\"Neo4j no devolvió resumen de capas de análisis.\");\n}\n\nconst [\n  devices,\n  services,\n  windows,\n  trainingWindows,\n  observedInWindow,\n  trainingObservedRelationships,\n  networkSegments,\n  attackPhases,\n] = row;\n\nfunction assertEqual(name, actual, expectedValue) {\n  if (actual !== expectedValue) {\n    throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`);\n  }\n}\n\nassertEqual(\"Device\", devices, expected.deviceNodes);\nassertEqual(\"Service\", services, expected.serviceNodes);\nassertEqual(\"OBSERVED_IN_WINDOW\", observedInWindow, expected.inferenceEdges);\nassertEqual(\"trainingObservedRelationships\", trainingObservedRelationships, expected.trainEdges);\n\nif (trainingWindows <= 0) {\n  throw new Error(`No hay TimeWindow entrenables. trainingWindows=${trainingWindows}`);\n}\n\nif (networkSegments <= 0) {\n  throw new Error(`No hay NetworkSegment creados. networkSegments=${networkSegments}`);\n}\n\nif (attackPhases <= 0) {\n  throw new Error(`No hay AttackPhase creados. attackPhases=${attackPhases}`);\n}\n\nreturn [\n  {\n    json: {\n      status: \"ok\",\n      message: \"Capas de análisis validadas correctamente.\",\n      devices,\n      services,\n      windows,\n      trainingWindows,\n      observedInWindow,\n      trainingObservedRelationships,\n      networkSegments,\n      attackPhases\n    }\n  }\n];"
+      },
+      "id": "ead29fbe-ec51-417a-962d-a1c510ded0b2",
+      "name": "Comprobar capas de análisis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 03\"].json.api.prepareGnnDatasetUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($node[\"Configuración del Workflow 03\"].json.request) }}"
+      },
+      "id": "8ff461c0-2d66-452f-911d-29f0238cfc25",
+      "name": "Ejecutar preparación dataset GNN",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "779b8afd-b04f-45d8-beec-a382b573af00",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bc7d11b1-e800-4629-8eed-5e5a6bb44022",
+      "name": "¿Dataset GNN preparado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// RESUMEN FINAL DEL WORKFLOW 03\n// ============================================================\nconst expected = $node[\"Configuración del Workflow 03\"].json.expected;\nconst response = $json;\nif (response.status !== \"ok\") throw new Error(`La preparación no terminó ok: ${response.status}`);\nconst summary = response.summary;\nconst pyg = response.pygV2Dataset;\nif (!summary || summary.status !== \"ok\") throw new Error(\"El summary CSV baseline no es ok.\");\nif (!pyg || pyg.validation !== expected.validation) throw new Error(\"El summary PyG v2 no valida PYG V2 DATASET OK.\");\nfunction eq(name, actual, expectedValue) { if (actual !== expectedValue) throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`); }\nfunction fileOk(name, info) { if (!info || !info.exists || (info.size_bytes ?? 0) <= 0) throw new Error(`Artefacto inválido: ${name}`); }\neq(\"Device nodes\", summary.nodes?.devices, expected.deviceNodes);\neq(\"Service nodes\", summary.nodes?.services, expected.serviceNodes);\neq(\"Total nodes\", summary.nodes?.total, expected.totalNodes);\neq(\"Clean edges\", summary.edges?.train, expected.cleanEdgesTotal);\neq(\"Inference edges\", summary.edges?.inference, expected.inferenceEdges);\neq(\"malicious_edges_in_train\", summary.quality?.malicious_edges_in_train, expected.maliciousEdgesInTrain);\neq(\"attacker_edges_in_train\", summary.quality?.attacker_edges_in_train, expected.attackerEdgesInTrain);\neq(\"usesTorchGeometricData\", pyg.usesTorchGeometricData, expected.usesTorchGeometricData);\neq(\"hasEdgeIndex\", pyg.hasEdgeIndex, expected.hasEdgeIndex);\neq(\"hasX\", pyg.hasX, expected.hasX);\neq(\"hasEdgeAttr\", pyg.hasEdgeAttr, expected.hasEdgeAttr);\neq(\"usesCleanTrainMessageGraph\", pyg.usesCleanTrainMessageGraph, expected.usesCleanTrainMessageGraph);\nif ((pyg.forbiddenFeatureColumnsUsed ?? []).length !== 0) throw new Error(\"Features prohibidas en PyG v2: \" + pyg.forbiddenFeatureColumnsUsed.join(\", \"));\nfileOk(\"gnn_nodes.csv\", summary.files?.nodes);\nfileOk(\"gnn_train_edges.csv\", summary.files?.train_edges);\nfileOk(\"gnn_inference_edges.csv\", summary.files?.inference_edges);\nfileOk(\"pyg_data_v2.pt\", pyg.artifacts?.pyg_data_v2);\nfileOk(\"pyg_dataset_v2_summary.json\", pyg.artifacts?.pyg_dataset_v2_summary);\nreturn [{ json: {\n  status: \"ok\",\n  message: \"Workflow 03 completado correctamente. Dataset CSV, PyG v1 y PyG v2 preparados.\",\n  outputDir: summary.output_dir,\n  nodes: summary.nodes.total,\n  deviceNodes: summary.nodes.devices,\n  serviceNodes: summary.nodes.services,\n  cleanEdgesTotal: summary.edges.train,\n  messageEdges: pyg.messageEdges,\n  trainScoreEdges: pyg.trainScoreEdges,\n  valScoreEdges: pyg.valScoreEdges,\n  inferenceEdges: pyg.inferenceEdges,\n  nodeFeatureDim: pyg.nodeFeatureDim,\n  edgeFeatureDim: pyg.edgeFeatureDim,\n  usesTorchGeometricData: pyg.usesTorchGeometricData,\n  usesPytorchGeometric: pyg.usesPytorchGeometric,\n  hasEdgeIndex: pyg.hasEdgeIndex,\n  hasX: pyg.hasX,\n  hasEdgeAttr: pyg.hasEdgeAttr,\n  usesCleanTrainMessageGraph: pyg.usesCleanTrainMessageGraph,\n  forbiddenFeatureColumnsUsed: pyg.forbiddenFeatureColumnsUsed,\n  pygV2DataPath: response.pygV2DataPath,\n  validation: \"PYG V2 DATASET OK\"\n}}];"
+      },
+      "id": "45b29846-68fa-474c-aa11-8af04400ed00",
+      "name": "Resumen final del Workflow 03",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Workflow 03 - Preparar dataset GNN\n\nEste workflow prepara los datos que usará la GNN, pero todavía no entrena el modelo.\n\nParte del grafo enriquecido en Neo4j por el Workflow 02 y genera:\n\n- gnn_nodes.csv\n- gnn_train_edges.csv\n- gnn_inference_edges.csv\n- gnn_dataset_summary.json\n\nLa idea es separar el tráfico limpio para entrenamiento del grafo completo que se usará después para inferencia y evaluación.",
+        "height": 352,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1920,
+        -144
+      ],
+      "id": "55564eee-a5d9-465d-abe9-9e4125339f6c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Funcionamiento del workflow\n\n1. Se comprueba que la API de TFG-gnn está disponible.\n2. Se valida que Neo4j contiene el grafo enriquecido por el Workflow 02.\n3. Se llama al endpoint /gnn/prepare-dataset.\n4. TFG-gnn exporta desde Neo4j los nodos y relaciones necesarios para la GNN.\n5. El último nodo valida los conteos y comprueba que el dataset de entrenamiento está limpio.",
+        "height": 288,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        -208
+      ],
+      "id": "ff12eb7c-8a94-4ce1-9437-549ab8100c38",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Salida validada\n\nEl workflow finaliza correctamente cuando se obtiene:\n\n- nodes = 40853\n- deviceNodes = 11370\n- serviceNodes = 29483\n- trainEdges = 35776\n- inferenceEdges = 101093\n- maliciousEdgesInTrain = 0\n- attackerEdgesInTrain = 0\n- labelsUsedAsFeatures = false\n- attackerRoleUsedAsFeature = false\n\nEl entrenamiento queda limpio y las etiquetas se reservan solo para evaluar resultados después.",
+        "height": 384,
+        "width": 544
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        -416
+      ],
+      "id": "ce3ee661-4177-47f7-a3ef-1d4ce6aff177",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Configuración del Workflow 03",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración del Workflow 03": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "¿API disponible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿API disponible?": {
+      "main": [
+        [
+          {
+            "node": "Validar capas de análisis en Neo4j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar capas de análisis en Neo4j": {
+      "main": [
+        [
+          {
+            "node": "Comprobar capas de análisis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar capas de análisis": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar preparación dataset GNN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar preparación dataset GNN": {
+      "main": [
+        [
+          {
+            "node": "¿Dataset GNN preparado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Dataset GNN preparado?": {
+      "main": [
+        [
+          {
+            "node": "Resumen final del Workflow 03",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7dee66f3-3a17-494e-99c5-1b8fa5d84fc8",
+  "meta": {
+    "instanceId": "11e2d05340018261198842b82d7837bb5b9a52c3dfc1ebf8a2b1c4b4065dce39"
+  },
+  "id": "UCpMnmOjzyiDRdog",
+  "tags": []
+}

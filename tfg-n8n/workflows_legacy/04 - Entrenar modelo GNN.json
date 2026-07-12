@@ -1,0 +1,254 @@
+{
+  "name": "04 - Entrenar modelo GNN",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d433e4d0-73f2-47e7-9467-5e69c2abca01",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// CONFIGURACIÓN DEL WORKFLOW 04\n// ============================================================\nreturn [{ json: {\n  workflowName: \"04 - Entrenar modelo GNN\",\n  api: { healthUrl: \"http://TFG-gnn:8000/health\", trainModelUrl: \"http://TFG-gnn:8000/gnn/train-model\" },\n  request: { model_type: \"pyg_gnn_v2\" },\n  expected: {\n    modelType: \"pyg_gnn_v2\",\n    usesPytorchGeometric: true,\n    usesMessagePassing: true,\n    usesEdgeIndex: true,\n    usesEdgeAttrInMessagePassing: true,\n    usesCleanTrainMessageGraph: true,\n    validation: \"PYG GNN V2 TRAINING OK\"\n  }\n}}];"
+      },
+      "id": "fbb5f63a-87a2-42a3-8d70-6aeacfac1c6d",
+      "name": "Configuración del Workflow 04",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1696,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"Configuración del Workflow 04\"].json.api.healthUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "76048577-1cca-485c-9681-b7a87f0106db",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1456,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d481c5d6-3ec4-4bf1-b21d-37a4d20b76c4",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ccdb852d-6cff-4328-a04a-75c963c31c36",
+      "name": "¿API disponible?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1216,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 04\"].json.api.trainModelUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($node[\"Configuración del Workflow 04\"].json.request) }}"
+      },
+      "id": "0785a8a4-9d82-41a0-9d94-8633caa73643",
+      "name": "Ejecutar entrenamiento GNN",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -960,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6a1eb979-6a7f-4d12-b939-87a4c292cd7d",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b0690600-b613-4d92-99ac-1ee313ee6ad0",
+      "name": "¿Entrenamiento correcto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const expected = $node[\"Configuración del Workflow 04\"].json.expected;\nconst response = $json;\nif (response.status !== \"ok\") throw new Error(\"El entrenamiento no terminó ok: \" + response.status);\nfunction eq(name, actual, expectedValue) { if (actual !== expectedValue) throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`); }\nfunction fileOk(name, info) { if (!info || !info.exists || (info.size_bytes ?? 0) <= 0) throw new Error(`Artefacto inválido: ${name}`); }\neq(\"modelType\", response.modelType, expected.modelType);\neq(\"usesPytorchGeometric\", response.usesPytorchGeometric, expected.usesPytorchGeometric);\neq(\"usesMessagePassing\", response.usesMessagePassing, expected.usesMessagePassing);\neq(\"usesEdgeIndex\", response.usesEdgeIndex, expected.usesEdgeIndex);\neq(\"usesEdgeAttrInMessagePassing\", response.usesEdgeAttrInMessagePassing, expected.usesEdgeAttrInMessagePassing);\neq(\"usesCleanTrainMessageGraph\", response.usesCleanTrainMessageGraph, expected.usesCleanTrainMessageGraph);\neq(\"validation\", response.validation, expected.validation);\nif ((response.forbidden_feature_columns_used ?? []).length !== 0) throw new Error(\"Features prohibidas: \" + response.forbidden_feature_columns_used.join(\", \"));\nconst artifacts = response.artifacts ?? {};\nfileOk(\"model\", artifacts.model);\nfileOk(\"training_config\", artifacts.training_config);\nfileOk(\"training_metrics\", artifacts.training_metrics);\nfileOk(\"anomaly_threshold\", artifacts.anomaly_threshold);\nfileOk(\"training_summary\", artifacts.training_summary);\nfileOk(\"feature_config\", artifacts.feature_config);\nconst metrics = response.metrics ?? {};\nreturn [{ json: {\n  status: \"ok\",\n  message: \"Workflow 04 completado correctamente. PyG GNN v2 edge-aware entrenada.\",\n  modelType: response.modelType,\n  convType: response.convType,\n  rowsUsed: response.rows_used,\n  trainEdges: response.train_edges,\n  valEdges: response.val_edges,\n  messageEdges: response.messageEdges,\n  finalTrainLoss: metrics.final_train_loss,\n  finalValidationLoss: metrics.final_validation_loss,\n  minValidationLoss: metrics.min_validation_loss,\n  threshold: response.threshold?.threshold,\n  thresholdPercentile: response.thresholdPercentile,\n  thresholdsByPercentile: response.threshold?.thresholds_by_percentile,\n  usesPytorchGeometric: response.usesPytorchGeometric,\n  usesMessagePassing: response.usesMessagePassing,\n  usesEdgeIndex: response.usesEdgeIndex,\n  usesEdgeAttrInMessagePassing: response.usesEdgeAttrInMessagePassing,\n  usesCleanTrainMessageGraph: response.usesCleanTrainMessageGraph,\n  forbiddenFeatureColumnsUsed: response.forbidden_feature_columns_used,\n  artifacts,\n  validation: \"PYG GNN V2 TRAINING OK\"\n}}];"
+      },
+      "id": "9f0dfe7d-9b77-4425-86e7-8e6dc6f0f2e6",
+      "name": "Resumen final del Workflow 04",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Workflow 04 - Entrenar modelo GNN\n\nEntrena la primera versión estable del detector de anomalías sobre las aristas limpias exportadas por el Workflow 03.\n\nEl entrenamiento se ejecuta en TFG-gnn mediante:\n\nPOST /gnn/train-model\n\nEl modelo actual es un autoencoder de aristas reproducible; no usa etiquetas ni campos de evaluación como features.",
+        "height": 336,
+        "width": 512
+      },
+      "id": "a5c6e3b9-75d0-4487-a942-63f6e458b4fe",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1920,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Funcionamiento del workflow\n\n1. Se comprueba que la API de TFG-gnn está disponible.\n2. Se llama al endpoint /gnn/train-model con timeout alto.\n3. TFG-gnn entrena usando solo gnn_train_edges.csv.\n4. El último nodo valida conteos, flags anti-leakage, threshold y artefactos generados.",
+        "height": 288,
+        "width": 464
+      },
+      "id": "2fc8b9f4-7589-4610-8162-521087c7aef7",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Salida validada\n\nEl workflow finaliza correctamente cuando se obtiene:\n\n- rowsUsed = 35776\n- labelsUsedAsFeatures = false\n- attackerRoleUsedAsFeature = false\n- usesInferenceEdgesForTraining = false\n- forbiddenFeatureColumnsUsed vacío\n- threshold > 0\n- todos los artefactos existen y tienen tamaño > 0\n\nResultado esperado: GNN TRAINING OK",
+        "height": 384,
+        "width": 560
+      },
+      "id": "0581ea2c-34e1-4d13-aed3-5b1f9f318332",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -416
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio manual": {
+      "main": {
+        "node": "Configuración del Workflow 04",
+        "type": "main",
+        "index": 0
+      }
+    },
+    "Configuración del Workflow 04": {
+      "main": {
+        "node": "Comprobar API TFG-gnn",
+        "type": "main",
+        "index": 0
+      }
+    },
+    "Comprobar API TFG-gnn": {
+      "main": {
+        "node": "¿API disponible?",
+        "type": "main",
+        "index": 0
+      }
+    },
+    "¿API disponible?": {
+      "main": {
+        "node": "Ejecutar entrenamiento GNN",
+        "type": "main",
+        "index": 0
+      }
+    },
+    "Ejecutar entrenamiento GNN": {
+      "main": {
+        "node": "¿Entrenamiento correcto?",
+        "type": "main",
+        "index": 0
+      }
+    },
+    "¿Entrenamiento correcto?": {
+      "main": {
+        "node": "Resumen final del Workflow 04",
+        "type": "main",
+        "index": 0
+      }
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6b67abb7-ac73-45c3-841b-9f210bcdcec8",
+  "meta": {
+    "instanceId": "11e2d05340018261198842b82d7837bb5b9a52c3dfc1ebf8a2b1c4b4065dce39"
+  },
+  "id": "juRPWGwru4ayG8tD",
+  "tags": []
+}

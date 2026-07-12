@@ -1,0 +1,123 @@
+{
+  "name": "04 - Notificar anomalias GNN en Discord",
+  "nodes": [
+    {
+      "id": "4c6d5986-76b0-43e4-ba16-a0f9d5fbf55e",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "61a3c766-b060-40f4-88f5-b59eb4b93574",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://TFG-gnn:8000/health",
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "9613c029-3609-470b-9cb0-9ad62bfb2f09",
+      "name": "Generar resumen Discord",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://TFG-gnn:8000/alerts/gnn-discord-summary",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": {
+          "mode": "offline_summary",
+          "notifyAndMark": false,
+          "limit": 5
+        },
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "07403e95-f2c7-4d07-a128-14b7ec4138f1",
+      "name": "Resumen final",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d=$input.first().json; if(d.validation!=='GNN DISCORD SUMMARY OK') throw new Error('alerta fallida'); return [{json:{...d, discordMessageSent:false, note:'Payload generado; configurar nodo Discord con credencial n8n para envío real.'}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "Generar resumen Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar resumen Discord": {
+      "main": [
+        [
+          {
+            "node": "Resumen final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": []
+}

@@ -1,0 +1,32 @@
+{
+  "modelType": "pyg_gnn_v2_netflow",
+  "architecture": "edge_aware_graph_autoencoder_netflow",
+  "convType": "GINEConv",
+  "hidden_dim": 64,
+  "embedding_dim": 32,
+  "decoder_hidden_dim": 96,
+  "dropout": 0.15,
+  "learning_rate": 0.001,
+  "epochs": 50,
+  "patience": 8,
+  "threshold_method": "train_percentile",
+  "threshold_percentile": 99.0,
+  "runId": "neo4j_fold3_pre_attack_train",
+  "foldId": "neo4j_fold3",
+  "trainPeriodStart": "2022-01-15T00:00:00",
+  "trainPeriodEnd": "2022-01-17T09:04:45",
+  "testPeriodStart": "2022-01-17T09:04:46",
+  "testPeriodEnd": "2022-01-19T23:59:59",
+  "outputSubdir": null,
+  "importToNeo4j": false,
+  "updateActiveModel": false,
+  "excludedIpsFromTrain": [
+    "192.168.130.77"
+  ],
+  "groundTruthUsedForTrainingCleaningOnly": true,
+  "usesPytorchGeometric": true,
+  "usesMessagePassing": true,
+  "usesEdgeIndex": true,
+  "usesEdgeAttr": true,
+  "usesEdgeAttrInMessagePassing": true
+}

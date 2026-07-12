@@ -1,0 +1,95 @@
+# Contexto empresarial usado por el pipeline.
+#
+# Este fichero sustituye el uso de roles/redes manuales del dataset para
+# clasificar IPs en Neo4j, informes y visualizaciones. No contiene secretos.
+
+name: entorno_empresa_fox
+description: "Red empresarial del escenario: intranet, DMZ e Internet externo conectadas por firewall."
+
+subnets:
+  intranet:
+    title: INTRANET
+    cidr: 10.35.0.0/16
+    prefix: 10.35.
+    networkZone: intranet
+    scope: protected_enterprise_asset
+    isProtectedEnterpriseAsset: true
+    isExternalObservedEndpoint: false
+  dmz:
+    title: DMZ
+    cidr: 172.17.0.0/16
+    prefix: 172.17.
+    networkZone: dmz
+    scope: protected_enterprise_asset
+    isProtectedEnterpriseAsset: true
+    isExternalObservedEndpoint: false
+  external_internet:
+    title: INTERNET EXTERNO
+    cidr: 192.168.0.0/16
+    prefix: 192.168.
+    networkZone: internet_externo
+    scope: external_observed_endpoint
+    isProtectedEnterpriseAsset: false
+    isExternalObservedEndpoint: true
+
+connectivity:
+  firewall:
+    description: Conexion entre INTRANET, DMZ e INTERNET EXTERNO a traves de firewall.
+    connects:
+      - intranet
+      - dmz
+      - external_internet
+
+known_servers:
+  10.35.32.1:
+    role: inet-firewall
+    subnet: intranet
+  10.35.33.111:
+    role: internal_share
+    subnet: intranet
+  10.35.35.206:
+    role: intranet_server
+    subnet: intranet
+  172.17.128.1:
+    role: inet-firewall
+    subnet: dmz
+  172.17.128.2:
+    role: external
+    subnet: dmz
+  172.17.129.140:
+    role: cloud_share
+    subnet: dmz
+  172.17.130.37:
+    role: webserver
+    subnet: dmz
+  172.17.130.196:
+    role: vpn
+    subnet: dmz
+  172.17.131.81:
+    role: mail
+    subnet: dmz
+  192.168.128.4:
+    role: inet-firewall
+    subnet: external_internet
+  192.168.128.170:
+    role: jonesmorgan_mail
+    subnet: external_internet
+  192.168.128.195:
+    role: taylorcruz_mail
+    subnet: external_internet
+  192.168.129.212:
+    role: miller_mail
+    subnet: external_internet
+  192.168.131.228:
+    role: whittaker_mail
+    subnet: external_internet
+  192.168.255.254:
+    role: inet-dns
+    subnet: external_internet
+
+reporting:
+  hide_dataset_roles_by_default: true
+  primary_groups:
+    - intranet
+    - dmz
+    - external_internet

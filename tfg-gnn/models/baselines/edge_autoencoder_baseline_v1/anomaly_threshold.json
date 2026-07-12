@@ -1,0 +1,7 @@
+{
+  "metric": "mse_reconstruction_error",
+  "threshold": 0.034444127697497606,
+  "percentile": 99.5,
+  "computed_on": "/workspace/tfg-gnn/data/gnn/fox_graph/gnn_train_edges.csv",
+  "training_rows": 35776
+}

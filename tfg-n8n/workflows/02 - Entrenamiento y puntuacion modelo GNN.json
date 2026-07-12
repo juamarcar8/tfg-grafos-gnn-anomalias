@@ -1,0 +1,130 @@
+{
+  "name": "02 - Entrenamiento y puntuacion modelo GNN",
+  "nodes": [
+    {
+      "id": "9614da33-bbb8-475f-9521-1cb1444f2b21",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "022a373d-76de-425a-b3be-3607ec6f784b",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://TFG-gnn:8000/health",
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "30d67bc7-e1e8-4c3d-983d-a15f1a025b5b",
+      "name": "Entrenar puntuar y evaluar GNN",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://TFG-gnn:8000/gnn/train-score-evaluate",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": {
+          "model_type": "pyg_gnn_v2_netflow",
+          "train_start": "2022-01-15T00:00:00",
+          "train_end": "2022-01-16T23:59:59",
+          "exclude_ips_from_train": [
+            "192.168.130.77"
+          ],
+          "validation_csv": "data/processed/fox/validacion_fox.csv",
+          "threshold_method": "train_percentile",
+          "threshold_percentile": 99,
+          "safe_audit_only": false
+        },
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 3600000
+        }
+      }
+    },
+    {
+      "id": "3674343e-4702-46c9-a28c-0206de2cbd1b",
+      "name": "Resumen final",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d=$input.first().json; if(d.validation!=='GNN TRAIN SCORE EVALUATE OK') throw new Error('GNN fallida'); return [{json:d}];"
+      }
+    }
+  ],
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "Entrenar puntuar y evaluar GNN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrenar puntuar y evaluar GNN": {
+      "main": [
+        [
+          {
+            "node": "Resumen final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": []
+}

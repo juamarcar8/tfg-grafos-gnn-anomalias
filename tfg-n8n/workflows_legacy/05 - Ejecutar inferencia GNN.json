@@ -1,0 +1,278 @@
+{
+  "name": "05 - Ejecutar inferencia GNN",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a36d9b25-0400-4338-a758-760e744fc8eb",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: {\n  workflowName: \"05 - Ejecutar inferencia GNN\",\n  api: { healthUrl: \"http://TFG-gnn:8000/health\", runInferenceUrl: \"http://TFG-gnn:8000/gnn/run-inference\" },\n  request: { model_type: \"pyg_gnn_v2\" },\n  expected: {\n    modelType: \"pyg_gnn_v2\",\n    inferenceRows: 101093,\n    usesPytorchGeometric: true,\n    usesMessagePassing: true,\n    usesEdgeIndex: true,\n    usesEdgeAttrInMessagePassing: true,\n    usesCleanTrainMessageGraph: true,\n    thresholdSweepAvailable: true,\n    validation: \"PYG GNN V2 INFERENCE OK\"\n  }\n}}];"
+      },
+      "id": "c300fe98-0045-4296-be19-bc8ecb87bee4",
+      "name": "Configuración del Workflow 05",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1696,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"Configuración del Workflow 05\"].json.api.healthUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "5fc9e64f-afb0-49f0-ae61-354bae188278",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1456,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0a4b2dbd-11e8-493f-bd2d-3ad7a47f0ff9",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9e5730aa-b3e1-4889-bd5e-f71c40ac0f9d",
+      "name": "¿API disponible?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1216,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 05\"].json.api.runInferenceUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($node[\"Configuración del Workflow 05\"].json.request) }}"
+      },
+      "id": "11f109ba-3672-4ed2-8cf5-6a825a4ee735",
+      "name": "Ejecutar inferencia GNN",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -960,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ebf91020-b9e2-4aae-9576-503b050085a5",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6a10658f-8ddf-420d-8a7b-f281ff68241a",
+      "name": "¿Inferencia correcta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const expected = $node[\"Configuración del Workflow 05\"].json.expected;\nconst response = $json;\nif (response.status !== \"ok\") throw new Error(\"La inferencia no terminó ok: \" + response.status);\nfunction eq(name, actual, expectedValue) { if (actual !== expectedValue) throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`); }\nfunction fileOk(name, info) { if (!info || !info.exists || (info.size_bytes ?? 0) <= 0) throw new Error(`Artefacto inválido: ${name}`); }\neq(\"modelType\", response.modelType, expected.modelType);\neq(\"rowsScored\", response.rowsScored, expected.inferenceRows);\neq(\"usesPytorchGeometric\", response.usesPytorchGeometric, expected.usesPytorchGeometric);\neq(\"usesMessagePassing\", response.usesMessagePassing, expected.usesMessagePassing);\neq(\"usesEdgeIndex\", response.usesEdgeIndex, expected.usesEdgeIndex);\neq(\"usesEdgeAttrInMessagePassing\", response.usesEdgeAttrInMessagePassing, expected.usesEdgeAttrInMessagePassing);\neq(\"usesCleanTrainMessageGraph\", response.usesCleanTrainMessageGraph, expected.usesCleanTrainMessageGraph);\neq(\"thresholdSweepAvailable\", response.thresholdSweepAvailable, expected.thresholdSweepAvailable);\neq(\"validation\", response.validation, expected.validation);\nif ((response.forbidden_feature_columns_used ?? []).length !== 0) throw new Error(\"Features prohibidas: \" + response.forbidden_feature_columns_used.join(\", \"));\nconst artifacts = response.artifacts ?? {};\nfileOk(\"pyg_gnn_v2_anomaly_scores.csv\", artifacts.pyg_gnn_v2_anomaly_scores);\nfileOk(\"pyg_gnn_v2_inference_summary.json\", artifacts.pyg_gnn_v2_inference_summary);\nfileOk(\"pyg_gnn_v2_threshold_sweep.json\", artifacts.pyg_gnn_v2_threshold_sweep);\nconst evaluation = response.metrics?.evaluation ?? {};\nreturn [{ json: {\n  status: \"ok\",\n  message: \"Workflow 05 completado correctamente. Inferencia PyG GNN v2 ejecutada.\",\n  modelType: response.modelType,\n  rowsScored: response.rowsScored,\n  anomalyRows: response.anomalyRows,\n  anomalyRate: response.anomalyRate,\n  threshold: response.threshold,\n  thresholdPercentile: response.thresholdPercentile,\n  precision: evaluation.precision,\n  recall: evaluation.recall,\n  f1: evaluation.f1,\n  prAuc: evaluation.prAuc,\n  thresholdSweepAvailable: response.thresholdSweepAvailable,\n  usesPytorchGeometric: response.usesPytorchGeometric,\n  usesMessagePassing: response.usesMessagePassing,\n  usesEdgeIndex: response.usesEdgeIndex,\n  usesEdgeAttrInMessagePassing: response.usesEdgeAttrInMessagePassing,\n  usesCleanTrainMessageGraph: response.usesCleanTrainMessageGraph,\n  topAnomalyLabels: response.topAnomalyLabels,\n  topAnomalyAttackPhases: response.topAnomalyAttackPhases,\n  scoresCsv: artifacts.pyg_gnn_v2_anomaly_scores.path,\n  summaryJson: artifacts.pyg_gnn_v2_inference_summary.path,\n  thresholdSweepJson: artifacts.pyg_gnn_v2_threshold_sweep.path,\n  validation: \"PYG GNN V2 INFERENCE OK\"\n}}];"
+      },
+      "id": "71574b29-2de9-46b1-b006-5acdea3ca7e9",
+      "name": "Resumen final del Workflow 05",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Workflow 05 - Ejecutar inferencia GNN\n\nAplica el autoencoder entrenado en el Workflow 04 al dataset completo de inferencia generado por el Workflow 03.\n\nEl resultado es un score de anomalía por relación observada, listo para importarse después en Neo4j.",
+        "height": 288,
+        "width": 512
+      },
+      "id": "7a5c5dd5-d7eb-4380-80c2-57f099276f5e",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1920,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Funcionamiento del workflow\n\n1. Se comprueba que la API de TFG-gnn está disponible.\n2. Se llama al endpoint /gnn/run-inference con timeout alto.\n3. TFG-gnn carga modelo, scaler y threshold.\n4. El último nodo valida conteos, flags anti-leakage, métricas y artefactos generados.",
+        "height": 304,
+        "width": 464
+      },
+      "id": "d6cb88ad-d85c-4dbe-b078-897cd0d773e3",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Salida validada\n\nEl workflow finaliza correctamente cuando se obtiene:\n\n- rowsScored = 101093\n- anomalyRows > 0\n- anomalyRate > 0\n- threshold > 0\n- labelsUsedAsFeatures = false\n- attackerRoleUsedAsFeature = false\n- gnn_anomaly_scores.csv existe y no está vacío\n- gnn_inference_summary.json existe y no está vacío\n\nResultado esperado: GNN INFERENCE OK",
+        "height": 416,
+        "width": 560
+      },
+      "id": "49d4b4d0-9d52-4ede-9bcc-287d4e0700fb",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -416
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Configuración del Workflow 05",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración del Workflow 05": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "¿API disponible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿API disponible?": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar inferencia GNN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar inferencia GNN": {
+      "main": [
+        [
+          {
+            "node": "¿Inferencia correcta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Inferencia correcta?": {
+      "main": [
+        [
+          {
+            "node": "Resumen final del Workflow 05",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6a312416-90b7-4c00-9195-52e1c74fd6e1",
+  "meta": {
+    "instanceId": "11e2d05340018261198842b82d7837bb5b9a52c3dfc1ebf8a2b1c4b4065dce39"
+  },
+  "id": "Wvy9MkXHY81C1UHM",
+  "tags": []
+}

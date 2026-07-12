@@ -1,0 +1,330 @@
+{
+  "name": "06 - Importar scores GNN a Neo4j",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "63f1aa39-a470-4341-9c3d-d765146663ae",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: {\n  workflowName: \"06 - Importar scores GNN a Neo4j\",\n  api: { healthUrl: \"http://TFG-gnn:8000/health\", importGnnScoresUrl: \"http://TFG-gnn:8000/neo4j/import-gnn-scores\" },\n  neo4j: { txUrl: \"http://TFG-neo4j:7474/db/neo4j/tx/commit\" },\n  request: { model_type: \"pyg_gnn_v2\" },\n  expected: { rowsInput: 101093, missingRelationships: 0, modelType: \"pyg_gnn_v2\", activeModelType: \"pyg_gnn_v2\" }\n}}];"
+      },
+      "id": "8e440aae-0bad-48cf-a888-37ea65e4d420",
+      "name": "Configuración del Workflow 06",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1696,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"Configuración del Workflow 06\"].json.api.healthUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "fcd0b555-9080-4c4c-91e5-e70709df9702",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1456,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "43fe2695-3e93-42cd-95d1-4a6555c9d791",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "21382614-b6dc-493f-a387-0f94a15e8842",
+      "name": "¿API disponible?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1216,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 06\"].json.api.importGnnScoresUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($node[\"Configuración del Workflow 06\"].json.request) }}"
+      },
+      "id": "1cfd6f16-dde6-45e6-bb1b-b69692479af8",
+      "name": "Ejecutar importación scores GNN",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -960,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fa02eead-59d5-4c39-8b11-542ab4404d01",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "708a8edb-8ee4-4f12-b3d2-d822eed6bddb",
+      "name": "¿Importación correcta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 06\"].json.neo4j.txUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statements\": [\n    {\n      \"statement\": \"MATCH ()-[r:OBSERVED_IN_WINDOW]->()\\nWITH\\ncount(r) AS totalObserved,\\nsum(CASE WHEN r.gnnReconstructionError IS NOT NULL THEN 1 ELSE 0 END) AS scoredRelationships,\\nsum(CASE WHEN coalesce(r.gnnIsAnomaly, false) = true THEN 1 ELSE 0 END) AS anomalyRelationships,\\nsum(CASE WHEN r.baselineAnomalyScore IS NOT NULL THEN 1 ELSE 0 END) AS baselineScored,\\nsum(CASE WHEN r.pygGnnAnomalyScore IS NOT NULL THEN 1 ELSE 0 END) AS pygV1Scored,\\nsum(CASE WHEN r.pygGnnV2AnomalyScore IS NOT NULL THEN 1 ELSE 0 END) AS pygV2Scored,\\nsum(CASE WHEN coalesce(r.gnnModelType,'') = 'pyg_gnn_v2' THEN 1 ELSE 0 END) AS activePygV2Scored,\\nmax(r.gnnAnomalyScore) AS maxAnomalyScore,\\navg(r.gnnAnomalyScore) AS meanAnomalyScore\\nMATCH (w:TimeWindow)\\nWITH\\ntotalObserved,\\nscoredRelationships,\\nanomalyRelationships,\\nbaselineScored,\\npygV1Scored,\\npygV2Scored,\\nactivePygV2Scored,\\nmaxAnomalyScore,\\nmeanAnomalyScore,\\ncount(w) AS totalWindows,\\nsum(CASE WHEN w.gnnScoredRelationships IS NOT NULL THEN 1 ELSE 0 END) AS scoredWindows,\\nsum(CASE WHEN coalesce(w.gnnHasAnomaly, false) = true THEN 1 ELSE 0 END) AS anomalyWindows\\nRETURN\\ntotalObserved,\\nscoredRelationships,\\nanomalyRelationships,\\nbaselineScored,\\npygV1Scored,\\npygV2Scored,\\nactivePygV2Scored,\\nmaxAnomalyScore,\\nmeanAnomalyScore,\\ntotalWindows,\\nscoredWindows,\\nanomalyWindows\"\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        }
+      },
+      "id": "a79afec3-ed8b-4781-8864-9845c1027f96",
+      "name": "Validar scores en Neo4j",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const expected = $node[\"Configuración del Workflow 06\"].json.expected;\nconst importResponse = $node[\"Ejecutar importación scores GNN\"].json;\nconst validationResponse = $json;\nif (importResponse.status !== \"ok\") throw new Error(\"La importación no terminó ok: \" + importResponse.status);\nif ((validationResponse.errors ?? []).length > 0) throw new Error(\"Neo4j devolvió errores: \" + JSON.stringify(validationResponse.errors));\nconst row = validationResponse.results?.[0]?.data?.[0]?.row;\nif (!row) throw new Error(\"Neo4j no devolvió resumen de scores.\");\nconst [totalObserved, scoredRelationships, anomalyRelationships, baselineScored, pygV1Scored, pygV2Scored, activePygV2Scored, maxAnomalyScore, meanAnomalyScore, totalWindows, scoredWindows, anomalyWindows] = row;\nfunction eq(name, actual, expectedValue) { if (actual !== expectedValue) throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`); }\nfunction positive(name, value) { const nn = Number(value); if (!Number.isFinite(nn) || nn <= 0) throw new Error(`${name} debe ser > 0. Obtenido=${value}`); }\nfunction fileOk(name, info) { if (!info || !info.exists || (info.size_bytes ?? 0) <= 0) throw new Error(`Artefacto inválido: ${name}`); }\neq(\"modelType\", importResponse.modelType, expected.modelType);\neq(\"activeModelType\", importResponse.activeModelType, expected.activeModelType);\neq(\"rowsInput\", importResponse.rowsInput, expected.rowsInput);\neq(\"relationshipsUpdated\", importResponse.relationshipsUpdated, expected.rowsInput);\neq(\"missingRelationships\", importResponse.missingRelationships, expected.missingRelationships);\neq(\"scoredRelationships\", scoredRelationships, expected.rowsInput);\neq(\"pygV2Scored\", pygV2Scored, expected.rowsInput);\neq(\"activePygV2Scored\", activePygV2Scored, expected.rowsInput);\npositive(\"baselineScored\", baselineScored);\npositive(\"pygV1Scored\", pygV1Scored);\npositive(\"scoredWindows\", scoredWindows);\npositive(\"anomalyWindows\", anomalyWindows);\npositive(\"maxAnomalyScore\", maxAnomalyScore);\nif (importResponse.importedPygV2Scores !== true) throw new Error(\"importedPygV2Scores debe ser true.\");\nif (importResponse.baselinePreserved !== true) throw new Error(\"baselinePreserved debe ser true.\");\nif (importResponse.pygV1Preserved !== true) throw new Error(\"pygV1Preserved debe ser true.\");\nfileOk(\"gnn_scores_neo4j_import_summary\", importResponse.artifacts?.gnn_scores_neo4j_import_summary);\nreturn [{ json: {\n  status: \"ok\",\n  message: \"Workflow 06 completado correctamente. Scores PyG GNN v2 importados y baseline/v1 preservados.\",\n  modelType: importResponse.modelType,\n  activeModelType: importResponse.activeModelType,\n  rowsInput: importResponse.rowsInput,\n  relationshipsUpdated: importResponse.relationshipsUpdated,\n  anomalyRelationshipsUpdated: importResponse.anomalyRelationshipsUpdated,\n  missingRelationships: importResponse.missingRelationships,\n  scoredRelationships,\n  anomalyRelationships,\n  baselineScored,\n  pygV1Scored,\n  pygV2Scored,\n  activePygV2Scored,\n  scoredWindows,\n  anomalyWindows,\n  maxAnomalyScore,\n  meanAnomalyScore,\n  baselinePreserved: importResponse.baselinePreserved,\n  pygV1Preserved: importResponse.pygV1Preserved,\n  importedPygV2Scores: importResponse.importedPygV2Scores,\n  summaryJson: importResponse.artifacts.gnn_scores_neo4j_import_summary.path,\n  validation: \"GNN SCORES IMPORT OK\"\n}}];"
+      },
+      "id": "83a10e66-c4f6-494e-833f-79c7dce9ebbb",
+      "name": "Resumen final del Workflow 06",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Workflow 06 - Importar scores GNN a Neo4j\n\nImporta a Neo4j los scores generados por la inferencia GNN.\n\nActualiza relaciones OBSERVED_IN_WINDOW existentes y agrega métricas GNN por TimeWindow, sin crear nodos ni relaciones nuevas.",
+        "height": 288,
+        "width": 512
+      },
+      "id": "f1cdc1e3-2927-4654-a905-77af643c5a97",
+      "name": "Objetivo del Workflow 06",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Funcionamiento del workflow\n\n1. Se comprueba que TFG-gnn está disponible.\n2. Se llama a /neo4j/import-gnn-scores.\n3. TFG-gnn importa por lotes usando MATCH sobre relaciones existentes.\n4. Se valida Neo4j con una consulta HTTP directa.\n5. El último nodo cruza respuesta de importación y conteos reales en Neo4j.",
+        "height": 320,
+        "width": 512
+      },
+      "id": "54d896d2-09ea-4f0f-b492-f0d04b94a17e",
+      "name": "Funcionamiento del Workflow 06",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1216,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Salida validada\n\nEl workflow finaliza correctamente cuando se obtiene:\n\n- rowsInput = 101093\n- relationshipsUpdated = 101093\n- anomalyRelationshipsUpdated = 7962\n- missingRelationships = 0\n- scoredRelationships = 101093\n- anomalyRelationships = 7962\n- scoredWindows > 0\n- anomalyWindows > 0\n- maxAnomalyScore > 0\n\nResultado esperado: GNN SCORES IMPORT OK",
+        "height": 448,
+        "width": 560
+      },
+      "id": "dc31beb1-10b4-41ce-96e0-545e2279212c",
+      "name": "Salidas validadas Workflow 06",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -384
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Configuración del Workflow 06",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración del Workflow 06": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "¿API disponible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿API disponible?": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar importación scores GNN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar importación scores GNN": {
+      "main": [
+        [
+          {
+            "node": "¿Importación correcta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Importación correcta?": {
+      "main": [
+        [
+          {
+            "node": "Validar scores en Neo4j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar scores en Neo4j": {
+      "main": [
+        [
+          {
+            "node": "Resumen final del Workflow 06",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0fd46ad7-1307-4344-bb98-ba3abad46fed",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "id": "clncPq9t1KyqrmUR",
+  "tags": []
+}

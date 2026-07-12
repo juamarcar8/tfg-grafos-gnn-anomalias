@@ -1,0 +1,48 @@
+{
+  "node_feature_columns": [
+    "is_device",
+    "is_service",
+    "log_train_bytes_out",
+    "log_train_packets_out",
+    "log_train_flows_out",
+    "log_train_service_fanout",
+    "log_train_bytes_in",
+    "log_train_packets_in",
+    "log_train_flows_in",
+    "log_train_source_indegree"
+  ],
+  "edge_feature_columns": [
+    "log_total_bytes",
+    "log_total_packets",
+    "flows",
+    "duration_sec",
+    "avg_bytes_per_flow",
+    "avg_packets_per_flow",
+    "dst_port_log",
+    "proto_tcp",
+    "proto_udp",
+    "source_tcp_complete",
+    "source_tcp_nocomplete",
+    "source_udp_complete",
+    "relation_frequency_prior",
+    "src_fanout_prior",
+    "dst_service_indegree_prior",
+    "is_relation_first_seen"
+  ],
+  "forbiddenFeatureColumnsUsed": [],
+  "validationCsvUsedOnlyForEvaluation": true,
+  "groundTruthUsedForTrainingCleaningOnly": true,
+  "trainCleaningAudit": {
+    "candidateRelationWindowsInTrainPeriod": 39304,
+    "candidateFlowsInTrainPeriod": 156815,
+    "relationWindowsRemovedByExcludedIp": 3572,
+    "relationWindowsRemovedByGroundTruthCleaning": 3572,
+    "flowsRemovedByExcludedIp": 14848,
+    "flowsRemovedByGroundTruthCleaning": 14848,
+    "dataExfiltrationRelationWindowsInsideTrainBeforeCleaning": 3424,
+    "dataExfiltrationFlowsInsideTrainBeforeCleaning": 14667,
+    "warning": "data_exfiltration_aparece_en_rango_train_y_debe_quedar_fuera_por_limpieza_ground_truth",
+    "validation": "TRAIN CLEANING AUDIT OK"
+  },
+  "noGroundTruthFeatures": true
+}

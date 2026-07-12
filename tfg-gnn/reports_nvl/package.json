@@ -1,0 +1,21 @@
+{
+  "name": "tfg-neo4j-nvl-report",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@neo4j-nvl/base": "^1.2.0",
+    "@neo4j-nvl/interaction-handlers": "^1.2.0"
+  },
+  "overrides": {
+    "js-cookie": "3.0.8"
+  },
+  "devDependencies": {
+    "vite": "^6.4.3"
+  }
+}

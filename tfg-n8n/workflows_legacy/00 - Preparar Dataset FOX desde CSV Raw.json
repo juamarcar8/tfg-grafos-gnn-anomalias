@@ -1,0 +1,395 @@
+{
+  "name": "00 - Preparar Dataset FOX desde CSV Raw",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Workflow 00 - Preparar Dataset FOX\n\nEste workflow parte de los tres CSV raw generados por Tstat/NetFlow:\n\n- tcp_complete.csv\n- tcp_nocomplete.csv\n- udp_complete.csv\n\nn8n no procesa directamente el CSV. Su función es orquestar el pipeline llamando a la API del contenedor TFG-gnn.\n\nEl preprocesamiento añade columnas genéricas de scope de red. No se usan estas columnas como features del modelo.",
+        "height": 288,
+        "width": 480
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -160
+      ],
+      "id": "03d3f1b2-4ab0-45e9-a458-5fc822a1ab7e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Comunicación n8n → TFG-gnn\n\nLos nodos HTTP Request llaman a la API interna:\n\nhttp://TFG-gnn:8000\n\nTFG-gnn ejecuta los scripts Python del proyecto y devuelve resultados en JSON.",
+        "height": 192,
+        "width": 544
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        16,
+        176
+      ],
+      "id": "97ef0195-5785-4b7c-931c-7c348909736a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Preprocesamiento legacy\n\nSe ejecuta:\n\nscripts/legacy/preprocessing/prepare_fox_dataset.py\n\nEste script genera:\n\n- tstat_etiquetado.csv\n- AIT-FOX-v1.csv\n- preprocessing_summary.json",
+        "height": 224,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        944,
+        48
+      ],
+      "id": "98d055db-13ec-4e0f-bde8-f67c657f3405",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# Criterios de éxito\n\nEl workflow solo se considera correcto si:\n\n- rows_total = 351908\n- rows_graphids = 351908\n- windows_total = 6864\n- train_eligible_flows = 141967\n- la validación devuelve VALIDACIÓN OK",
+        "height": 224,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        -16
+      ],
+      "id": "d5d290a7-9109-4964-883f-21b51b56f5dd",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        416
+      ],
+      "id": "a9af4368-f9a7-4ce8-be59-52c78c1c501e",
+      "name": "Inicio manual",
+      "notes": "Lanza manualmente el preprocesamiento completo del dataset FOX desde los tres CSV raw."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// CONFIGURACIÓN DEL WORKFLOW 00\n// ============================================================\n// Este nodo centraliza las URLs de la API y los valores esperados\n// del dataset FOX. Así evitamos repetir números mágicos en otros\n// nodos del workflow.\n//\n// Si en el futuro cambia el dataset o se usa otro escenario,\n// los cambios se hacen aquí.\n// ============================================================\n\nreturn [\n  {\n    json: {\n      workflowName: \"00 - Preparar Dataset FOX desde CSV Raw\",\n\n      api: {\n        healthUrl: \"http://TFG-gnn:8000/health\",\n        checkRawUrl: \"http://TFG-gnn:8000/dataset/check-raw-fox\",\n        prepareUrl: \"http://TFG-gnn:8000/dataset/prepare-fox\",\n        validateUrl: \"http://TFG-gnn:8000/dataset/validate-preprocessing\"\n      },\n\n      expected: {\n        rowsTotal: 351908,\n        rowsGraphids: 351908,\n        windowsTotal: 6864,\n        maliciousFlows: 71175,\n        attackerFlows: 19060,\n        attackWindows: 132,\n        trainEligibleFlows: 141967,\n\n        requiredOutputs: [\n          \"tstat_etiquetado\",\n          \"ait_fox_v1\",\n          \"preprocessing_summary\"\n        ]\n      }\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        416
+      ],
+      "id": "e7e8eea8-cb1a-4936-8f73-957728c2009e",
+      "name": "Configuración del Workflow 00",
+      "notes": "Define URLs internas, nombres del workflow y valores esperados para validar el preprocesamiento."
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"Configuración del Workflow 00\"].json.api.healthUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        416
+      ],
+      "id": "71bf8f18-f5ba-4b31-8350-b8eefd317ed8",
+      "name": "Comprobar API TFG-gnn",
+      "notes": "Comprueba que la API de TFG-gnn está activa antes de lanzar scripts Python."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f554d6d8-bf75-4ba6-aa22-cae7480f060a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        416
+      ],
+      "id": "cfd44e43-80ef-42c3-ae44-10ac511bd28d",
+      "name": "¿API disponible?",
+      "notes": "Solo continúa si TFG-gnn responde correctamente."
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"Configuración del Workflow 00\"].json.api.checkRawUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        640,
+        320
+      ],
+      "id": "0379642e-d98e-41ce-a213-7cdcee0b916e",
+      "name": "Comprobar CSV raw",
+      "notes": "Comprueba que existen los tres CSV raw necesarios para preparar el dataset FOX."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// VALIDACIÓN DE ENTRADAS RAW\n// ============================================================\n// Este nodo comprueba que la API ha encontrado los tres CSV raw\n// y que ninguno está vacío.\n//\n// Si falta algún archivo o algún CSV pesa 0 bytes, lanzamos error\n// para detener el workflow.\n// ============================================================\n\nconst response = $json;\n\nif (response.status !== \"ok\") {\n  throw new Error(\n    `Los CSV raw no están listos. missing_count=${response.missing_count}, empty_count=${response.empty_count}`\n  );\n}\n\nconst files = response.files ?? [];\n\nif (files.length !== 3) {\n  throw new Error(`Se esperaban 3 CSV raw, pero se recibieron ${files.length}.`);\n}\n\nfor (const file of files) {\n  if (!file.exists) {\n    throw new Error(`No existe el archivo raw: ${file.path}`);\n  }\n\n  if (file.size_bytes <= 0) {\n    throw new Error(`El archivo raw está vacío: ${file.path}`);\n  }\n}\n\nreturn [\n  {\n    json: {\n      status: \"ok\",\n      message: \"Los tres CSV raw existen y no están vacíos.\",\n      rawDir: response.raw_dir,\n      files\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        320
+      ],
+      "id": "3b4fae3a-ff95-4936-98d2-aaaa8ffa36ff",
+      "name": "Validar presencia de CSV raw",
+      "notes": "Convierte en error real cualquier problema con los CSV raw."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 00\"].json.api.prepareUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1056,
+        320
+      ],
+      "id": "a1441041-3554-4bfd-ae36-6e67816bffb3",
+      "name": "Ejecutar preprocesamiento FOX",
+      "notes": "Ejecuta el script legacy prepare_fox_dataset.py dentro de TFG-gnn y genera los CSV normalizados."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f7049b65-6b2a-49c3-a1b5-44915e5075d6",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1264,
+        320
+      ],
+      "id": "3d607ee6-33f6-4c31-91fb-65e817607e47",
+      "name": "¿Preprocesamiento correcto?",
+      "notes": "Solo continúa si el script legacy prepare_fox_dataset.py ha terminado correctamente."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 00\"].json.api.validateUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1504,
+        256
+      ],
+      "id": "4ae349e5-8a81-4da2-99c4-15a4f20b16d2",
+      "name": "Ejecutar validación del preprocesamiento",
+      "notes": "Ejecuta scripts/legacy/preprocessing/validate_preprocessing_outputs.py para comprobar que las salidas generadas son coherentes."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// VALIDACIÓN FINAL DEL WORKFLOW 00\n// ============================================================\n// Este nodo cruza dos cosas:\n//\n// 1. El resumen devuelto por prepare_fox_dataset.py.\n// 2. La salida de validate_preprocessing_outputs.py.\n//\n// Si algo no coincide con lo esperado, se lanza un error.\n// Si todo cuadra, se genera un resumen final limpio.\n// ============================================================\n\nconst expected = $node[\"Configuración del Workflow 00\"].json.expected;\nconst prepareResponse = $node[\"Ejecutar preprocesamiento FOX\"].json;\nconst validationResponse = $json;\n\nif (prepareResponse.status !== \"ok\") {\n  throw new Error(`El preprocesamiento no terminó correctamente. status=${prepareResponse.status}`);\n}\n\nif (validationResponse.status !== \"ok\") {\n  throw new Error(`La validación no terminó correctamente. status=${validationResponse.status}`);\n}\n\nconst summary = prepareResponse.summary;\n\nif (!summary) {\n  throw new Error(\"No se recibió preprocessing_summary.json en la respuesta del preprocesamiento.\");\n}\n\nfunction assertEqual(name, actual, expectedValue) {\n  if (actual !== expectedValue) {\n    throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`);\n  }\n}\n\nassertEqual(\"rows_total\", summary.rows_total, expected.rowsTotal);\nassertEqual(\"rows_graphids\", summary.rows_graphids, expected.rowsGraphids);\nassertEqual(\"windows_total\", summary.windows_total, expected.windowsTotal);\nassertEqual(\"malicious_flows\", summary.malicious_flows, expected.maliciousFlows);\nassertEqual(\"attacker_flows\", summary.attacker_flows, expected.attackerFlows);\nassertEqual(\"attack_windows\", summary.attack_windows, expected.attackWindows);\nassertEqual(\"train_eligible_flows\", summary.train_eligible_flows, expected.trainEligibleFlows);\n\n// Comprobamos que las tres salidas existen y no están vacías.\nconst outputs = prepareResponse.outputs ?? {};\n\nfor (const outputName of expected.requiredOutputs) {\n  const output = outputs[outputName];\n\n  if (!output) {\n    throw new Error(`No se recibió información de la salida: ${outputName}`);\n  }\n\n  if (!output.exists) {\n    throw new Error(`No existe la salida esperada: ${outputName} (${output.path})`);\n  }\n\n  if (output.size_bytes <= 0) {\n    throw new Error(`La salida existe pero está vacía: ${outputName} (${output.path})`);\n  }\n}\n\n// El script de validación imprime VALIDACIÓN OK si todo está correcto.\nconst validationText = String(validationResponse.stdout_tail ?? \"\");\n\nif (!validationText.includes(\"VALIDACIÓN OK\")) {\n  throw new Error(\n    `La validación no contiene el texto esperado \"VALIDACIÓN OK\". Salida recibida: ${validationText}`\n  );\n}\n\nreturn [\n  {\n    json: {\n      status: \"ok\",\n      message: \"Workflow 00 completado correctamente. Dataset FOX preparado y validado.\",\n\n      rowsTotal: summary.rows_total,\n      rowsGraphids: summary.rows_graphids,\n      windowsTotal: summary.windows_total,\n\n      maliciousFlows: summary.malicious_flows,\n      attackerFlows: summary.attacker_flows,\n      attackWindows: summary.attack_windows,\n      trainEligibleFlows: summary.train_eligible_flows,\n\n      timestampMin: summary.timestamp_min,\n      timestampMax: summary.timestamp_max,\n\n      tstatEtiquetadoPath: outputs.tstat_etiquetado.path,\n      aitFoxV1Path: outputs.ait_fox_v1.path,\n      preprocessingSummaryPath: outputs.preprocessing_summary.path,\n\n      tstatEtiquetadoSizeBytes: outputs.tstat_etiquetado.size_bytes,\n      aitFoxV1SizeBytes: outputs.ait_fox_v1.size_bytes,\n      preprocessingSummarySizeBytes: outputs.preprocessing_summary.size_bytes,\n\n      validation: \"VALIDACIÓN OK\"\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        256
+      ],
+      "id": "c145c8ed-bb8a-4b18-bb27-ff827e4237fa",
+      "name": "Resumen final del Workflow 00",
+      "notesInFlow": false,
+      "notes": "Comprueba conteos esperados, existencia de salidas y resultado del script de validación."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Configuración del Workflow 00",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración del Workflow 00": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "¿API disponible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿API disponible?": {
+      "main": [
+        [
+          {
+            "node": "Comprobar CSV raw",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar CSV raw": {
+      "main": [
+        [
+          {
+            "node": "Validar presencia de CSV raw",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar presencia de CSV raw": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar preprocesamiento FOX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar preprocesamiento FOX": {
+      "main": [
+        [
+          {
+            "node": "¿Preprocesamiento correcto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Preprocesamiento correcto?": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar validación del preprocesamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar validación del preprocesamiento": {
+      "main": [
+        [
+          {
+            "node": "Resumen final del Workflow 00",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen final del Workflow 00": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "40264619-d1b1-40e2-a099-9508f9dc2f55",
+  "meta": {
+    "instanceId": "11e2d05340018261198842b82d7837bb5b9a52c3dfc1ebf8a2b1c4b4065dce39"
+  },
+  "id": "mqx1RYzm904TefnH",
+  "tags": []
+}

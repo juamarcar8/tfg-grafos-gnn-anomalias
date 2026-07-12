@@ -1,0 +1,123 @@
+{
+  "name": "03 - Enriquecer Neo4j con scores GNN",
+  "nodes": [
+    {
+      "id": "d2700e7c-c044-4c1d-b8e2-fb95c957c112",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "361c006b-c5fe-4a1c-b7f1-971a55cf2668",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://TFG-gnn:8000/health",
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "21f96a21-b2b3-4476-be9e-8a63a9e798c1",
+      "name": "Importar scores GNN",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://TFG-gnn:8000/neo4j/import-netflow-gnn-scores",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": {
+          "scores_csv": "data/gnn/netflow_fox/gnn_scores.csv",
+          "metrics_json": "data/gnn/netflow_fox/gnn_metrics.json",
+          "model_type": "pyg_gnn_v2_netflow"
+        },
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 1200000
+        }
+      }
+    },
+    {
+      "id": "27bc6326-ae94-4518-b833-6a2f331cf96a",
+      "name": "Resumen final",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d=$input.first().json; if(d.validation!=='NETFLOW GNN SCORES IMPORT OK') throw new Error('import scores fallido'); return [{json:d}];"
+      }
+    }
+  ],
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "Importar scores GNN",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Importar scores GNN": {
+      "main": [
+        [
+          {
+            "node": "Resumen final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": []
+}

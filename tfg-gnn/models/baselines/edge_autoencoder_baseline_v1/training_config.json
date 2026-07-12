@@ -1,0 +1,49 @@
+{
+  "model_name": "fox_edge_autoencoder_v1",
+  "model_type": "edge_autoencoder",
+  "seed": 42,
+  "device": "cpu",
+  "validation_fraction": 0.2,
+  "batch_size": 256,
+  "epochs": 80,
+  "learning_rate": 0.001,
+  "weight_decay": 1e-06,
+  "hidden_dims": [
+    32,
+    16,
+    8
+  ],
+  "activation": "relu",
+  "loss": "mse_reconstruction",
+  "threshold_percentile": 99.5,
+  "normalization": "standard_score",
+  "input_csv": "/workspace/tfg-gnn/data/gnn/fox_graph/gnn_train_edges.csv",
+  "dataset_summary_json": "/workspace/tfg-gnn/data/gnn/fox_graph/gnn_dataset_summary.json",
+  "output_dir": "/workspace/tfg-gnn/models/baselines/edge_autoencoder_baseline_v1",
+  "feature_columns": [
+    "flows",
+    "totalBytes",
+    "totalPackets",
+    "avgBytesPerFlow",
+    "avgPacketsPerFlow",
+    "dstPort",
+    "protoCode",
+    "logFlows",
+    "logBytes",
+    "logPackets"
+  ],
+  "forbidden_feature_columns": [
+    "dominantLabel",
+    "dominantAttackPhase",
+    "evalIsMalicious",
+    "evalIsAttackerRelated",
+    "maliciousFlows",
+    "attackerFlows",
+    "hasKnownMalicious",
+    "srcRole",
+    "dstRole"
+  ],
+  "uses_inference_edges_for_training": false,
+  "labels_used_as_features": false,
+  "attacker_role_used_as_feature": false
+}

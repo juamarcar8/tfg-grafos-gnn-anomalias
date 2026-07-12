@@ -1,0 +1,41 @@
+{
+  "method": "standard_score",
+  "fit_on": "gnn_train_edges.csv train split only",
+  "feature_columns": [
+    "flows",
+    "totalBytes",
+    "totalPackets",
+    "avgBytesPerFlow",
+    "avgPacketsPerFlow",
+    "dstPort",
+    "protoCode",
+    "logFlows",
+    "logBytes",
+    "logPackets"
+  ],
+  "mean": {
+    "flows": 3.965759515762329,
+    "totalBytes": 112768.703125,
+    "totalPackets": 168.7744598388672,
+    "avgBytesPerFlow": 69318.3671875,
+    "avgPacketsPerFlow": 96.45496368408203,
+    "dstPort": 548.29541015625,
+    "protoCode": 11.502498626708984,
+    "logFlows": 1.2806795835494995,
+    "logBytes": 8.058650016784668,
+    "logPackets": 3.1232128143310547
+  },
+  "std": {
+    "flows": 6.570461273193359,
+    "totalBytes": 1778303.125,
+    "totalPackets": 2438.3447265625,
+    "avgBytesPerFlow": 1710320.625,
+    "avgPacketsPerFlow": 2397.02294921875,
+    "dstPort": 1278.2706298828125,
+    "protoCode": 5.500062942504883,
+    "logFlows": 0.6877668499946594,
+    "logBytes": 2.51419734954834,
+    "logPackets": 1.6228238344192505
+  },
+  "zero_std_columns": []
+}

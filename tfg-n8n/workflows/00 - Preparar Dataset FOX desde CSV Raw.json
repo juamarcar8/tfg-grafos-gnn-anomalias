@@ -1,0 +1,156 @@
+{
+  "name": "00 - Preparar Dataset FOX desde CSV Raw",
+  "nodes": [
+    {
+      "id": "791b31b8-d0d4-4aa7-a160-35b8e7bfe0b7",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "5e2b53b2-e030-48f6-b8ad-5852fd9ee426",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://TFG-gnn:8000/health",
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "de8cdb54-7171-475e-9d69-323d83d68c47",
+      "name": "Preparar NetFlow FOX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://TFG-gnn:8000/dataset/prepare-netflow-fox",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": {},
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 600000
+        }
+      }
+    },
+    {
+      "id": "e7c1b145-7228-49b9-8f2f-1e12dcfee031",
+      "name": "Validar NetFlow FOX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://TFG-gnn:8000/dataset/validate-netflow-fox",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": {},
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 600000
+        }
+      }
+    },
+    {
+      "id": "4fd4d321-84b5-44de-982d-ce513a2d35f5",
+      "name": "Resumen final",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const data = $input.first().json; if (data.status !== 'ok') throw new Error('validacion fallida'); return [{json: {...data, validation: 'NETFLOW FOX PREPARATION OK'}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "Preparar NetFlow FOX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar NetFlow FOX": {
+      "main": [
+        [
+          {
+            "node": "Validar NetFlow FOX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar NetFlow FOX": {
+      "main": [
+        [
+          {
+            "node": "Resumen final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": []
+}

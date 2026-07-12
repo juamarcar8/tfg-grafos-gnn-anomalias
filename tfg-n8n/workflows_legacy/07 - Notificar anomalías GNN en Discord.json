@@ -1,0 +1,438 @@
+{
+  "updatedAt": "2026-06-22T18:23:43.828Z",
+  "createdAt": "2026-06-22T18:14:43.573Z",
+  "id": "1tzNJZd2Knj2PY2d",
+  "name": "07 - Notificar anomalías GNN en Discord",
+  "description": "Consulta Neo4j tras importar scores GNN, construye un resumen de anomalías y lo envía a Discord usando la credencial existente.",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "17cf91ec-14a4-4ef6-8a7f-7e58e514aee7",
+      "name": "Objetivo del Workflow 07",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        -160
+      ],
+      "parameters": {
+        "content": "# Workflow 07 - Notificar anomalías GNN en Discord\n\nConsulta Neo4j tras la importación de scores GNN y envía un informe compacto a Discord con resumen, top ventanas y top relaciones anómalas.",
+        "width": 512,
+        "height": 256
+      }
+    },
+    {
+      "id": "ac73f430-c0ab-4f24-a929-e9618d55c098",
+      "name": "Consultas a Neo4j Workflow 07",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        -240
+      ],
+      "parameters": {
+        "content": "# Consultas a Neo4j\n\nEl workflow ejecuta tres consultas HTTP autenticadas:\n\n- resumen global de scores GNN\n- top ventanas con anomalías\n- top relaciones anómalas\n\nLas credenciales se referencian desde n8n y no se guardan secretos en el export.",
+        "width": 512,
+        "height": 336
+      }
+    },
+    {
+      "id": "f0d8ef29-eb40-412c-84bb-5db6ff1bff2c",
+      "name": "Salida Discord Workflow 07",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -240
+      ],
+      "parameters": {
+        "content": "# Salida Discord\n\nSe construye un único mensaje en español, con control de longitud para Discord.\n\nEl nodo final valida que Discord devolvió confirmación y emite:\n\nGNN ALERT DISCORD OK",
+        "width": 512,
+        "height": 320
+      }
+    },
+    {
+      "id": "e2b09c97-a9d7-4cfb-aec8-9f3fe6277af8",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "2c738f8c-8875-4e19-b3ce-a3723ee70b11",
+      "name": "Configuración del Workflow 07",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ============================================================\n// CONFIGURACIÓN DEL WORKFLOW 07\n// ============================================================\n\nreturn [\n  {\n    json: {\n      workflowName: \"07 - Notificar anomalías GNN en Discord\",\n      api: { healthUrl: \"http://TFG-gnn:8000/health\" },\n      neo4j: { txUrl: \"http://TFG-neo4j:7474/db/neo4j/tx/commit\" },\n      expected: {\n        activeModelType: \"pyg_gnn_v1\",\n        scoredRelationships: 101093,\n        anomalyRelationships: 2531,\n        scoredWindows: 6864,\n        anomalyWindowsMin: 1,\n        baselineScoredRelationships: 101093,\n        pygScoredRelationships: 101093\n      },\n      topWindowsLimit: 10,\n      topRelationshipsLimit: 10\n    }\n  }\n];"
+      }
+    },
+    {
+      "id": "01b1989a-ea7f-49d6-8e4d-8c53998f8d87",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "url": "={{ $node[\"Configuración del Workflow 07\"].json.api.healthUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "409ae1e3-10fa-44a2-8387-5a6792a95c27",
+      "name": "¿API disponible?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7997a539-8aca-4381-84c0-07a0c45a62b6",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8f0584df-ac4b-4d7b-af78-43f4886dcd64",
+      "name": "Consultar resumen GNN en Neo4j",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 07\"].json.neo4j.txUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statements\": [\n    {\n      \"statement\": \"MATCH ()-[r:OBSERVED_IN_WINDOW]->()\\nWITH\\n  count(r) AS totalObserved,\\n  sum(CASE WHEN r.gnnReconstructionError IS NOT NULL THEN 1 ELSE 0 END) AS scoredRelationships,\\n  sum(CASE WHEN coalesce(r.gnnIsAnomaly, false) = true THEN 1 ELSE 0 END) AS anomalyRelationships,\\n  max(r.gnnAnomalyScore) AS maxAnomalyScore,\\n  avg(r.gnnAnomalyScore) AS meanAnomalyScore,\\n  head([modelType IN collect(DISTINCT coalesce(r.gnnModelType, r.gnnModelVersion)) WHERE modelType IS NOT NULL]) AS activeModelType,\\n  sum(CASE WHEN r.baselineReconstructionError IS NOT NULL THEN 1 ELSE 0 END) AS baselineScoredRelationships,\\n  sum(CASE WHEN r.pygGnnReconstructionError IS NOT NULL THEN 1 ELSE 0 END) AS pygScoredRelationships\\nMATCH (w:TimeWindow)\\nWITH\\n  totalObserved,\\n  scoredRelationships,\\n  anomalyRelationships,\\n  maxAnomalyScore,\\n  meanAnomalyScore,\\n  activeModelType,\\n  baselineScoredRelationships,\\n  pygScoredRelationships,\\n  count(w) AS totalWindows,\\n  sum(CASE WHEN w.gnnScoredRelationships IS NOT NULL THEN 1 ELSE 0 END) AS scoredWindows,\\n  sum(CASE WHEN coalesce(w.gnnHasAnomaly, false) = true THEN 1 ELSE 0 END) AS anomalyWindows\\nRETURN\\n  totalObserved,\\n  scoredRelationships,\\n  anomalyRelationships,\\n  maxAnomalyScore,\\n  meanAnomalyScore,\\n  totalWindows,\\n  scoredWindows,\\n  anomalyWindows,\\n  activeModelType,\\n  baselineScoredRelationships,\\n  pygScoredRelationships\"\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        }
+      }
+    },
+    {
+      "id": "a925ad85-119e-45f8-a4c9-9cc2d2ea52a6",
+      "name": "Consultar top ventanas anómalas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 07\"].json.neo4j.txUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statements\": [\n    {\n      \"statement\": \"MATCH (w:TimeWindow)\\nWHERE coalesce(w.gnnHasAnomaly, false) = true\\nRETURN\\n  w.windowId AS windowId,\\n  w.start AS start,\\n  w.end AS end,\\n  w.gnnAnomalyCount AS anomalyCount,\\n  w.gnnMaxAnomalyScore AS maxScore,\\n  w.dominantAttackPhase AS phase\\nORDER BY maxScore DESC\\nLIMIT 10\"\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        }
+      }
+    },
+    {
+      "id": "5fc9ac93-cdd3-410c-b14d-2c0db9b5aa67",
+      "name": "Consultar top relaciones anómalas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1344,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 07\"].json.neo4j.txUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statements\": [\n    {\n      \"statement\": \"MATCH (src:Device)-[r:OBSERVED_IN_WINDOW]->(svc:Service)\\nWHERE coalesce(r.gnnIsAnomaly, false) = true\\nRETURN\\n  src.ip AS srcIp,\\n  svc.id AS serviceId,\\n  r.windowId AS windowId,\\n  r.gnnAnomalyScore AS anomalyScore,\\n  r.dominantLabel AS label,\\n  r.dominantAttackPhase AS phase\\nORDER BY anomalyScore DESC\\nLIMIT 10\"\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        }
+      }
+    },
+    {
+      "id": "724c1ef6-60d8-43e6-8789-924e4d028688",
+      "name": "Construir mensaje Discord",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ============================================================\n// CONSTRUIR MENSAJE DISCORD\n// ============================================================\n\nconst config = $node[\"Configuración del Workflow 07\"].json;\nconst summaryResponse = $node[\"Consultar resumen GNN en Neo4j\"].json;\nconst windowsResponse = $node[\"Consultar top ventanas anómalas\"].json;\nconst relationshipsResponse = $node[\"Consultar top relaciones anómalas\"].json;\nconst NL = String.fromCharCode(10);\n\nfunction assertNoNeo4jErrors(name, response) {\n  const errors = response.errors ?? [];\n  if (errors.length > 0) throw new Error(name + \" devolvió errores Neo4j: \" + JSON.stringify(errors, null, 2));\n}\nfunction firstRow(name, response) {\n  assertNoNeo4jErrors(name, response);\n  const row = response.results?.[0]?.data?.[0]?.row;\n  if (!row) throw new Error(name + \" no devolvió data[0].row.\");\n  return row;\n}\nfunction rows(name, response) {\n  assertNoNeo4jErrors(name, response);\n  return (response.results?.[0]?.data ?? []).map((item) => item.row);\n}\nfunction asNumber(value) {\n  const number = Number(value);\n  return Number.isFinite(number) ? number : 0;\n}\nfunction fmtNumber(value, decimals = 4) {\n  const number = Number(value);\n  if (!Number.isFinite(number)) return \"n/a\";\n  return number.toFixed(decimals);\n}\nfunction clean(value) {\n  if (value === null || value === undefined || value === \"\") return \"n/a\";\n  return String(value);\n}\n\nconst [\n  totalObserved,\n  scoredRelationships,\n  anomalyRelationships,\n  maxAnomalyScore,\n  meanAnomalyScore,\n  totalWindows,\n  scoredWindows,\n  anomalyWindows,\n  activeModelTypeRaw,\n  baselineScoredRelationships,\n  pygScoredRelationships\n] = firstRow(\"Consultar resumen GNN en Neo4j\", summaryResponse);\nconst activeModelType = clean(activeModelTypeRaw);\nconst topWindows = rows(\"Consultar top ventanas anómalas\", windowsResponse).map((row) => ({ windowId: clean(row[0]), start: clean(row[1]), end: clean(row[2]), anomalyCount: asNumber(row[3]), maxScore: asNumber(row[4]), phase: clean(row[5]) }));\nconst topRelationships = rows(\"Consultar top relaciones anómalas\", relationshipsResponse).map((row) => ({ srcIp: clean(row[0]), serviceId: clean(row[1]), windowId: clean(row[2]), anomalyScore: asNumber(row[3]), label: clean(row[4]), phase: clean(row[5]) }));\n\nif (activeModelType !== config.expected.activeModelType) throw new Error(\"activeModelType incorrecto. Esperado=\" + config.expected.activeModelType + \", obtenido=\" + activeModelType);\nif (scoredRelationships !== config.expected.scoredRelationships) throw new Error(\"scoredRelationships incorrecto. Esperado=\" + config.expected.scoredRelationships + \", obtenido=\" + scoredRelationships);\nif (anomalyRelationships !== config.expected.anomalyRelationships) throw new Error(\"anomalyRelationships incorrecto. Esperado=\" + config.expected.anomalyRelationships + \", obtenido=\" + anomalyRelationships);\nif (scoredWindows !== config.expected.scoredWindows) throw new Error(\"scoredWindows incorrecto. Esperado=\" + config.expected.scoredWindows + \", obtenido=\" + scoredWindows);\nif (baselineScoredRelationships !== config.expected.baselineScoredRelationships) throw new Error(\"baselineScoredRelationships incorrecto. Esperado=\" + config.expected.baselineScoredRelationships + \", obtenido=\" + baselineScoredRelationships);\nif (pygScoredRelationships !== config.expected.pygScoredRelationships) throw new Error(\"pygScoredRelationships incorrecto. Esperado=\" + config.expected.pygScoredRelationships + \", obtenido=\" + pygScoredRelationships);\nif (anomalyWindows < config.expected.anomalyWindowsMin) throw new Error(\"anomalyWindows debe ser >= \" + config.expected.anomalyWindowsMin + \". Obtenido=\" + anomalyWindows);\nif (topWindows.length === 0) throw new Error(\"No se recibieron ventanas anómalas para notificar.\");\nif (topRelationships.length === 0) throw new Error(\"No se recibieron relaciones anómalas para notificar.\");\n\nfunction buildMessage(windowLimit, relationshipLimit) {\n  const windowLines = topWindows.slice(0, windowLimit).map((w, index) => (index + 1) + \". \" + w.windowId + \" | \" + w.start + \" - \" + w.end + \" | fase=\" + w.phase + \" | anomalías=\" + w.anomalyCount + \" | maxScore=\" + fmtNumber(w.maxScore));\n  const relationshipLines = topRelationships.slice(0, relationshipLimit).map((r, index) => (index + 1) + \". \" + r.srcIp + \" -> \" + r.serviceId + \" | ventana=\" + r.windowId + \" | label=\" + r.label + \" | fase=\" + r.phase + \" | score=\" + fmtNumber(r.anomalyScore));\n  return [\"🚨 Informe GNN - Anomalías detectadas\", \"\", \"📊 Resumen:\", \"- Modelo activo: \" + activeModelType, \"- Relaciones scoreadas: \" + scoredRelationships, \"- Relaciones anómalas: \" + anomalyRelationships, \"- Ventanas scoreadas: \" + scoredWindows, \"- Ventanas con anomalías: \" + anomalyWindows, \"- Score máximo: \" + fmtNumber(maxAnomalyScore), \"- Score medio: \" + fmtNumber(meanAnomalyScore), \"- Baseline preservado: \" + baselineScoredRelationships + \" relaciones\", \"- PyG scoreado: \" + pygScoredRelationships + \" relaciones\", \"\", \"🕒 Top ventanas anómalas:\", ...windowLines, \"\", \"🔎 Top relaciones anómalas:\", ...relationshipLines, \"\", \"✅ Validación: GNN ALERT DISCORD OK\"].join(NL);\n}\n\nlet windowLimit = Math.min(config.topWindowsLimit, topWindows.length);\nlet relationshipLimit = Math.min(config.topRelationshipsLimit, topRelationships.length);\nlet discordMessage = buildMessage(windowLimit, relationshipLimit);\nif (discordMessage.length > 1900) {\n  windowLimit = Math.min(5, topWindows.length);\n  relationshipLimit = Math.min(5, topRelationships.length);\n  discordMessage = buildMessage(windowLimit, relationshipLimit);\n}\nif (discordMessage.length > 1900) discordMessage = discordMessage.slice(0, 1850) + NL + NL + \"...\" + NL + \"✅ Validación: GNN ALERT DISCORD OK\";\n\nreturn [{ json: { status: \"ok\", discordMessage, totalObserved, scoredRelationships, anomalyRelationships, maxAnomalyScore, meanAnomalyScore, totalWindows, scoredWindows, anomalyWindows, activeModelType, baselineScoredRelationships, pygScoredRelationships, topWindowsCount: topWindows.length, topRelationshipsCount: topRelationships.length, sentWindowsCount: windowLimit, sentRelationshipsCount: relationshipLimit, validation: \"GNN ALERT DISCORD OK\" } }];"
+      }
+    },
+    {
+      "id": "d3354fb6-a08c-4552-8995-11813afeec07",
+      "name": "Enviar notificación Discord",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        0
+      ],
+      "parameters": {
+        "authentication": "webhook",
+        "operation": "sendLegacy",
+        "content": "={{ $json.discordMessage }}",
+        "options": {
+          "wait": true
+        }
+      }
+    },
+    {
+      "id": "2d1d15a5-70c5-4ece-b091-26d2237cd644",
+      "name": "Resumen final del Workflow 07",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ============================================================\n// RESUMEN FINAL DEL WORKFLOW 07\n// ============================================================\n\nconst expected = $node[\"Configuración del Workflow 07\"].json.expected;\nconst messageData = $node[\"Construir mensaje Discord\"].json;\nconst discordResponse = $json;\nfunction assertEqual(name, actual, expectedValue) { if (actual !== expectedValue) throw new Error(name + \" incorrecto. Esperado=\" + expectedValue + \", obtenido=\" + actual); }\nfunction assertPositive(name, value) { const number = Number(value); if (!Number.isFinite(number) || number <= 0) throw new Error(name + \" debe ser > 0. Obtenido=\" + value); }\nif (messageData.status !== \"ok\") throw new Error(\"El mensaje Discord no se construyó correctamente. status=\" + messageData.status);\nassertEqual(\"activeModelType\", messageData.activeModelType, expected.activeModelType);\nassertEqual(\"scoredRelationships\", messageData.scoredRelationships, expected.scoredRelationships);\nassertEqual(\"anomalyRelationships\", messageData.anomalyRelationships, expected.anomalyRelationships);\nassertEqual(\"scoredWindows\", messageData.scoredWindows, expected.scoredWindows);\nassertEqual(\"baselineScoredRelationships\", messageData.baselineScoredRelationships, expected.baselineScoredRelationships);\nassertEqual(\"pygScoredRelationships\", messageData.pygScoredRelationships, expected.pygScoredRelationships);\nassertPositive(\"anomalyWindows\", messageData.anomalyWindows);\nassertPositive(\"topWindowsCount\", messageData.topWindowsCount);\nassertPositive(\"topRelationshipsCount\", messageData.topRelationshipsCount);\nconst discordMessageSent = Boolean(discordResponse.id || discordResponse.content || discordResponse.timestamp);\nif (!discordMessageSent) throw new Error(\"Discord no devolvió confirmación de mensaje enviado.\");\nconst workflowId = typeof $workflow !== \"undefined\" ? ($workflow.id ?? $workflow.name ?? \"1tzNJZd2Knj2PY2d\") : \"1tzNJZd2Knj2PY2d\";\nconst executionId = typeof $execution !== \"undefined\" ? ($execution.id ?? null) : null;\nreturn [{ json: { status: \"ok\", message: \"Workflow 07 completado correctamente. Notificación Discord enviada.\", activeModelType: messageData.activeModelType, scoredRelationships: messageData.scoredRelationships, anomalyRelationships: messageData.anomalyRelationships, scoredWindows: messageData.scoredWindows, anomalyWindows: messageData.anomalyWindows, baselineScoredRelationships: messageData.baselineScoredRelationships, pygScoredRelationships: messageData.pygScoredRelationships, maxAnomalyScore: messageData.maxAnomalyScore, meanAnomalyScore: messageData.meanAnomalyScore, topWindowsCount: messageData.topWindowsCount, topRelationshipsCount: messageData.topRelationshipsCount, discordMessageSent, workflowId, executionId, validation: \"GNN ALERT DISCORD OK\" } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Configuración del Workflow 07",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración del Workflow 07": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "¿API disponible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿API disponible?": {
+      "main": [
+        [
+          {
+            "node": "Consultar resumen GNN en Neo4j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar resumen GNN en Neo4j": {
+      "main": [
+        [
+          {
+            "node": "Consultar top ventanas anómalas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar top ventanas anómalas": {
+      "main": [
+        [
+          {
+            "node": "Consultar top relaciones anómalas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar top relaciones anómalas": {
+      "main": [
+        [
+          {
+            "node": "Construir mensaje Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construir mensaje Discord": {
+      "main": [
+        [
+          {
+            "node": "Enviar notificación Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar notificación Discord": {
+      "main": [
+        [
+          {
+            "node": "Resumen final del Workflow 07",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "pinData": null,
+  "versionId": "58abcb62-1112-4c59-8b05-64fa413823cc",
+  "activeVersionId": null,
+  "versionCounter": 3,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-06-22T18:14:43.579Z",
+      "createdAt": "2026-06-22T18:14:43.579Z",
+      "role": "workflow:owner",
+      "workflowId": "1tzNJZd2Knj2PY2d",
+      "projectId": "hLhoHIK0D77RROpa",
+      "project": {
+        "updatedAt": "2026-05-16T10:27:55.585Z",
+        "createdAt": "2026-05-16T10:26:24.551Z",
+        "id": "hLhoHIK0D77RROpa",
+        "name": "Juan Martínez Carrasco <juanmartinezcarrasco99@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "08ce49db-73bd-4bf8-a908-09b5aafe280a"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "title": "Topología INTRANET",
+  "description": "Activos conocidos contenidos en la intranet. Contexto reutilizado para la vista Fold 3; no depende de los scores.",
+  "nodes": [
+    {
+      "id": "fox_zone_intranet",
+      "caption": "INTRANET",
+      "label": "INTRANET",
+      "type": "TopoZone",
+      "group": "fox_zone_intranet",
+      "x": 960,
+      "y": 170,
+      "fixed": true,
+      "pinned": true,
+      "color": "#2563eb",
+      "size": 118,
+      "properties": {
+        "display": "INTRANET",
+        "topoId": "fox_zone_intranet",
+        "name": "INTRANET | 10.35.0.0/16",
+        "caption": "INTRANET",
+        "description": "Red interna protegida",
+        "order": 3,
+        "shortCaption": "INTRANET",
+        "zone": "fox_zone_intranet"
+      }
+    },
+    {
+      "id": "fox_asset_intranet_server",
+      "caption": "Intranet\n10.35.35.206",
+      "label": "Intranet\n10.35.35.206",
+      "type": "TopoAsset",
+      "group": "fox_zone_intranet",
+      "x": 1320,
+      "y": 75,
+      "fixed": true,
+      "pinned": true,
+      "color": "#0ea5e9",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_intranet_server",
+        "ip": "10.35.35.206",
+        "display": "Servidor intranet | 10.35.35.206",
+        "name": "Servidor intranet | 10.35.35.206",
+        "caption": "Servidor intranet | 10.35.35.206",
+        "type": "intranet_server",
+        "shortCaption": "Intranet",
+        "zone": "fox_zone_intranet",
+        "captionWithIp": "Intranet\n10.35.35.206"
+      }
+    },
+    {
+      "id": "fox_asset_internal_share",
+      "caption": "File share\n10.35.33.111",
+      "label": "File share\n10.35.33.111",
+      "type": "TopoAsset",
+      "group": "fox_zone_intranet",
+      "x": 1490,
+      "y": 75,
+      "fixed": true,
+      "pinned": true,
+      "color": "#14b8a6",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_internal_share",
+        "ip": "10.35.33.111",
+        "display": "Servidor ficheros | 10.35.33.111",
+        "name": "Servidor ficheros | 10.35.33.111",
+        "caption": "Servidor ficheros | 10.35.33.111",
+        "type": "file_server",
+        "shortCaption": "File share",
+        "zone": "fox_zone_intranet",
+        "captionWithIp": "File share\n10.35.33.111"
+      }
+    },
+    {
+      "id": "fox_asset_intranet_firewall",
+      "caption": "Firewall\n10.35.32.1",
+      "label": "Firewall\n10.35.32.1",
+      "type": "TopoAsset",
+      "group": "fox_zone_intranet",
+      "x": 560,
+      "y": 210,
+      "fixed": true,
+      "pinned": true,
+      "color": "#f97316",
+      "size": 70,
+      "properties": {
+        "assetId": "fox_asset_intranet_firewall",
+        "ip": "10.35.32.1",
+        "display": "Firewall intranet | 10.35.32.1",
+        "name": "Firewall intranet | 10.35.32.1",
+        "caption": "Firewall intranet | 10.35.32.1",
+        "type": "firewall",
+        "shortCaption": "Firewall",
+        "zone": "fox_zone_intranet",
+        "captionWithIp": "Firewall\n10.35.32.1"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180684",
+      "from": "fox_zone_intranet",
+      "to": "fox_asset_intranet_server",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180683",
+      "from": "fox_zone_intranet",
+      "to": "fox_asset_internal_share",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180682",
+      "from": "fox_zone_intranet",
+      "to": "fox_asset_intranet_firewall",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    }
+  ],
+  "tables": {}
+}

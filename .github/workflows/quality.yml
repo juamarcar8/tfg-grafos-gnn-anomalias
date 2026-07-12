@@ -1,0 +1,46 @@
+name: Validacion del repositorio
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Comprobar sintaxis Python
+        run: python -m compileall -q tfg-gnn/scripts
+
+      - name: Validar archivos JSON
+        run: >-
+          python -c "import json,pathlib;
+          files=list(pathlib.Path('tfg-n8n').rglob('*.json'))+
+          list(pathlib.Path('tfg-gnn/models').rglob('*.json'))+
+          list(pathlib.Path('tfg-gnn/data/reports').rglob('*.json'))+
+          list(pathlib.Path('tfg-gnn/reports_nvl/public').rglob('*.json'));
+          [json.loads(p.read_text(encoding='utf-8')) for p in files];
+          print(f'{len(files)} JSON validos')"
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: tfg-gnn/reports_nvl/package-lock.json
+
+      - name: Compilar el visor Neo4j NVL
+        working-directory: tfg-gnn/reports_nvl
+        run: |
+          npm ci
+          npm run build

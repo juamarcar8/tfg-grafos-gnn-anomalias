@@ -1,0 +1,1402 @@
+{
+  "status": "ok",
+  "runId": "fold_02_base_train",
+  "foldId": "fold_02",
+  "modelType": "pyg_gnn_v2_netflow",
+  "executionMode": "real_training_inference_evaluation",
+  "isExperimentalFold": true,
+  "usesPytorchGeometric": true,
+  "usesMessagePassing": true,
+  "usesEdgeIndex": true,
+  "usesEdgeAttr": true,
+  "usesEdgeAttrInMessagePassing": true,
+  "convType": "GINEConv",
+  "trainPeriodStart": "2022-01-15T00:00:00",
+  "trainPeriodEnd": "2022-01-16T23:59:59",
+  "testPeriodStart": "2022-01-17T00:00:00",
+  "testPeriodEnd": "2022-01-19T23:59:59",
+  "trainPeriodDays": 2.0,
+  "excludedIpsFromTrain": [
+    "192.168.130.77"
+  ],
+  "excludedIpsFromTest": [],
+  "noGroundTruthFeatures": true,
+  "validationCsvUsedOnlyForEvaluation": true,
+  "groundTruthUsedForTrainingCleaningOnly": true,
+  "importToNeo4j": false,
+  "updateActiveModel": false,
+  "rowsNetflow": 351908,
+  "rowsValidation": 351908,
+  "nodes": 40853,
+  "train_edges": 24692,
+  "val_edges": 6173,
+  "test_edges": 67225,
+  "message_edges": 61730,
+  "inference_edges": 67225,
+  "scoredAllRelationWindows": 101093,
+  "scoredRelationWindows": 67225,
+  "scoredTestRelationWindows": 67225,
+  "scored_flows": 216240,
+  "anomalyRows": 26811,
+  "anomaliesDetected": 26811,
+  "anomalyRate": 0.3988248419486798,
+  "threshold": 2.3095771527290383,
+  "thresholdPercentile": 99.0,
+  "metrics": {
+    "true_positives": 26208,
+    "false_positives": 603,
+    "true_negatives": 39707,
+    "false_negatives": 707,
+    "precision": 0.9775092312856664,
+    "recall": 0.9737321196358908,
+    "f1_score": 0.9756170196925139,
+    "f1": 0.9756170196925139,
+    "pr_auc": 0.996077944198773,
+    "roc_auc": 0.9963441308679949,
+    "anomaly_threshold": 2.3095771527290383,
+    "threshold_percentile": 99.0,
+    "anomaly_rate": 0.3988248419486798,
+    "anomaly_rows": 26811,
+    "anomalies_detected": 26811,
+    "scored_relation_windows": 67225,
+    "train_edges": 24692,
+    "val_edges": 6173,
+    "test_edges": 67225,
+    "message_edges": 61730,
+    "train_windows": 2880,
+    "test_windows": 3984,
+    "inference_windows": 3984,
+    "flow_level": {
+      "true_positives": 55829,
+      "false_positives": 5922,
+      "true_negatives": 151348,
+      "false_negatives": 3141,
+      "precision": 0.9040987190490842,
+      "recall": 0.9467356282855689,
+      "f1_score": 0.9249260692008847,
+      "f1": 0.9249260692008847,
+      "pr_auc": 0.9823980351279737,
+      "roc_auc": 0.9907635825638187
+    },
+    "scored_flows": 216240,
+    "periods": {
+      "test_complete": {
+        "true_positives": 26208,
+        "false_positives": 603,
+        "true_negatives": 39707,
+        "false_negatives": 707,
+        "precision": 0.9775092312856664,
+        "recall": 0.9737321196358908,
+        "f1_score": 0.9756170196925139,
+        "f1": 0.9756170196925139,
+        "pr_auc": 0.996077944198773,
+        "roc_auc": 0.9963441308679949,
+        "rows": 67225,
+        "anomalies_detected": 26811,
+        "ground_truth_anomalies": 26915,
+        "anomaly_rate": 0.3988248419486798
+      },
+      "benign_test_blocks": {
+        "true_positives": 0,
+        "false_positives": 603,
+        "true_negatives": 39707,
+        "false_negatives": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "f1": 0.0,
+        "pr_auc": null,
+        "roc_auc": null,
+        "rows": 40310,
+        "anomalies_detected": 603,
+        "ground_truth_anomalies": 0,
+        "anomaly_rate": 0.01495906722897544,
+        "false_positive_rate": 0.01495906722897544
+      },
+      "attack_day_17": {
+        "true_positives": 0,
+        "false_positives": 12,
+        "true_negatives": 674,
+        "false_negatives": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "f1": 0.0,
+        "pr_auc": 0.0021598272138228943,
+        "roc_auc": 0.326530612244898,
+        "rows": 687,
+        "anomalies_detected": 12,
+        "ground_truth_anomalies": 1,
+        "anomaly_rate": 0.017467248908296942
+      },
+      "attack_day_18": {
+        "true_positives": 26206,
+        "false_positives": 25,
+        "true_negatives": 1136,
+        "false_negatives": 79,
+        "precision": 0.9990469292059014,
+        "recall": 0.9969944835457485,
+        "f1_score": 0.998019651153934,
+        "f1": 0.998019651153934,
+        "pr_auc": 0.9999741800909026,
+        "roc_auc": 0.9994095727660277,
+        "rows": 27446,
+        "anomalies_detected": 26231,
+        "ground_truth_anomalies": 26285,
+        "anomaly_rate": 0.955731254098958
+      }
+    },
+    "phaseRecall": [
+      {
+        "attack_phase": "service_stop",
+        "ground_truth_relation_windows": 0,
+        "detected_relation_windows": 0,
+        "missed_relation_windows": 0,
+        "recall": null,
+        "mean_score": null,
+        "max_score": null
+      },
+      {
+        "attack_phase": "dnsteal",
+        "ground_truth_relation_windows": 545,
+        "detected_relation_windows": 0,
+        "missed_relation_windows": 545,
+        "recall": 0.0,
+        "mean_score": 0.5408052423209585,
+        "max_score": 0.5714311188599603
+      },
+      {
+        "attack_phase": "network_scans",
+        "ground_truth_relation_windows": 16544,
+        "detected_relation_windows": 16528,
+        "missed_relation_windows": 16,
+        "recall": 0.9990328820116054,
+        "mean_score": 5.497173234279622,
+        "max_score": 5.611836329406673
+      },
+      {
+        "attack_phase": "service_scans",
+        "ground_truth_relation_windows": 8484,
+        "detected_relation_windows": 8455,
+        "missed_relation_windows": 29,
+        "recall": 0.9965818010372466,
+        "mean_score": 5.480079582753119,
+        "max_score": 6.036735143662939
+      },
+      {
+        "attack_phase": "wpscan",
+        "ground_truth_relation_windows": 2,
+        "detected_relation_windows": 1,
+        "missed_relation_windows": 1,
+        "recall": 0.5,
+        "mean_score": 1.3502096112420545,
+        "max_score": 1.966356862903588
+      },
+      {
+        "attack_phase": "dirb",
+        "ground_truth_relation_windows": 41,
+        "detected_relation_windows": 23,
+        "missed_relation_windows": 18,
+        "recall": 0.5609756097560976,
+        "mean_score": 1.553561173187104,
+        "max_score": 4.821707938152333
+      },
+      {
+        "attack_phase": "webshell",
+        "ground_truth_relation_windows": 0,
+        "detected_relation_windows": 0,
+        "missed_relation_windows": 0,
+        "recall": null,
+        "mean_score": null,
+        "max_score": null
+      },
+      {
+        "attack_phase": "cracking",
+        "ground_truth_relation_windows": 1207,
+        "detected_relation_windows": 1194,
+        "missed_relation_windows": 13,
+        "recall": 0.9892294946147473,
+        "mean_score": 5.555145807401366,
+        "max_score": 5.98951012496639
+      },
+      {
+        "attack_phase": "reverse_shell",
+        "ground_truth_relation_windows": 0,
+        "detected_relation_windows": 0,
+        "missed_relation_windows": 0,
+        "recall": null,
+        "mean_score": null,
+        "max_score": null
+      },
+      {
+        "attack_phase": "privilege_escalation",
+        "ground_truth_relation_windows": 0,
+        "detected_relation_windows": 0,
+        "missed_relation_windows": 0,
+        "recall": null,
+        "mean_score": null,
+        "max_score": null
+      }
+    ],
+    "errorAnalysis": {
+      "falsePositives": {
+        "total": 603,
+        "topSrcIp": [
+          {
+            "value": "192.168.128.4",
+            "count": 240
+          },
+          {
+            "value": "172.17.130.196",
+            "count": 152
+          },
+          {
+            "value": "192.168.128.195",
+            "count": 40
+          },
+          {
+            "value": "192.168.131.228",
+            "count": 39
+          },
+          {
+            "value": "192.168.128.107",
+            "count": 24
+          },
+          {
+            "value": "172.17.130.37",
+            "count": 22
+          },
+          {
+            "value": "192.168.130.84",
+            "count": 14
+          },
+          {
+            "value": "192.168.131.156",
+            "count": 9
+          },
+          {
+            "value": "192.168.130.110",
+            "count": 8
+          },
+          {
+            "value": "10.35.35.118",
+            "count": 7
+          }
+        ],
+        "topDstIp": [
+          {
+            "value": "172.17.130.37",
+            "count": 54
+          },
+          {
+            "value": "192.168.128.4",
+            "count": 40
+          },
+          {
+            "value": "192.168.128.170",
+            "count": 38
+          },
+          {
+            "value": "54.171.230.55",
+            "count": 35
+          },
+          {
+            "value": "192.168.129.212",
+            "count": 30
+          },
+          {
+            "value": "172.17.130.196",
+            "count": 24
+          },
+          {
+            "value": "34.243.160.129",
+            "count": 24
+          },
+          {
+            "value": "172.17.129.140",
+            "count": 20
+          },
+          {
+            "value": "192.168.255.254",
+            "count": 17
+          },
+          {
+            "value": "91.189.88.142",
+            "count": 11
+          }
+        ],
+        "topServices": [
+          {
+            "value": "54.171.230.55:443/tcp",
+            "count": 35
+          },
+          {
+            "value": "172.17.130.37:443/tcp",
+            "count": 35
+          },
+          {
+            "value": "192.168.128.170:25/tcp",
+            "count": 30
+          },
+          {
+            "value": "34.243.160.129:443/tcp",
+            "count": 24
+          },
+          {
+            "value": "172.17.130.196:1194/udp",
+            "count": 24
+          },
+          {
+            "value": "192.168.128.4:1194/udp",
+            "count": 24
+          },
+          {
+            "value": "192.168.129.212:25/tcp",
+            "count": 24
+          },
+          {
+            "value": "172.17.129.140:443/tcp",
+            "count": 19
+          },
+          {
+            "value": "192.168.255.254:53/udp",
+            "count": 17
+          },
+          {
+            "value": "192.168.128.4:25/tcp",
+            "count": 16
+          }
+        ],
+        "topDstPorts": [
+          {
+            "value": "443",
+            "count": 403
+          },
+          {
+            "value": "25",
+            "count": 82
+          },
+          {
+            "value": "1194",
+            "count": 48
+          },
+          {
+            "value": "80",
+            "count": 35
+          },
+          {
+            "value": "53",
+            "count": 27
+          },
+          {
+            "value": "44404",
+            "count": 1
+          },
+          {
+            "value": "38313",
+            "count": 1
+          },
+          {
+            "value": "123",
+            "count": 1
+          },
+          {
+            "value": "22",
+            "count": 1
+          },
+          {
+            "value": "45584",
+            "count": 1
+          }
+        ],
+        "topWindows": [
+          {
+            "value": "fox_20220119_063100",
+            "count": 10
+          },
+          {
+            "value": "fox_20220119_064500",
+            "count": 6
+          },
+          {
+            "value": "fox_20220118_095100",
+            "count": 6
+          },
+          {
+            "value": "fox_20220118_100500",
+            "count": 5
+          },
+          {
+            "value": "fox_20220118_092100",
+            "count": 5
+          },
+          {
+            "value": "fox_20220119_070300",
+            "count": 5
+          },
+          {
+            "value": "fox_20220118_125000",
+            "count": 5
+          },
+          {
+            "value": "fox_20220117_054800",
+            "count": 5
+          },
+          {
+            "value": "fox_20220117_074700",
+            "count": 5
+          },
+          {
+            "value": "fox_20220118_100100",
+            "count": 5
+          }
+        ],
+        "meanAnomalyScore": 2.627555847350914,
+        "maxAnomalyScore": 5.430463402649818,
+        "possibleCommonCauses": [
+          {
+            "value": "patron_benigno_con_score_alto_por_entrenamiento_corto",
+            "count": 237
+          },
+          {
+            "value": "relacion_no_observada_en_entrenamiento; sin_historial_previo_de_relacion",
+            "count": 182
+          },
+          {
+            "value": "trafico_sin_bytes_o_posible_scan",
+            "count": 170
+          },
+          {
+            "value": "trafico_sin_bytes_o_posible_scan; relacion_no_observada_en_entrenamiento; sin_historial_previo_de_relacion",
+            "count": 14
+          }
+        ]
+      },
+      "falseNegatives": {
+        "total": 707,
+        "topSrcIp": [
+          {
+            "value": "192.168.255.254",
+            "count": 545
+          },
+          {
+            "value": "192.168.130.77",
+            "count": 107
+          },
+          {
+            "value": "172.17.130.196",
+            "count": 54
+          },
+          {
+            "value": "192.168.128.4",
+            "count": 1
+          }
+        ],
+        "topDstIp": [
+          {
+            "value": "192.168.130.77",
+            "count": 545
+          },
+          {
+            "value": "91.189.89.198",
+            "count": 48
+          },
+          {
+            "value": "172.17.130.37",
+            "count": 34
+          },
+          {
+            "value": "91.189.89.199",
+            "count": 20
+          },
+          {
+            "value": "10.35.35.206",
+            "count": 18
+          },
+          {
+            "value": "192.168.255.254",
+            "count": 8
+          },
+          {
+            "value": "192.168.128.195",
+            "count": 8
+          },
+          {
+            "value": "192.168.128.4",
+            "count": 7
+          },
+          {
+            "value": "192.168.128.2",
+            "count": 4
+          },
+          {
+            "value": "172.17.131.81",
+            "count": 4
+          }
+        ],
+        "topServices": [
+          {
+            "value": "192.168.130.77:53/udp",
+            "count": 545
+          },
+          {
+            "value": "91.189.89.198:123/udp",
+            "count": 48
+          },
+          {
+            "value": "172.17.130.37:443/tcp",
+            "count": 30
+          },
+          {
+            "value": "91.189.89.199:123/udp",
+            "count": 20
+          },
+          {
+            "value": "10.35.35.206:443/tcp",
+            "count": 13
+          },
+          {
+            "value": "192.168.255.254:53/udp",
+            "count": 7
+          },
+          {
+            "value": "10.35.35.206:80/tcp",
+            "count": 5
+          },
+          {
+            "value": "172.17.130.37:80/tcp",
+            "count": 4
+          },
+          {
+            "value": "192.168.128.2:67/udp",
+            "count": 4
+          },
+          {
+            "value": "91.189.88.152:80/tcp",
+            "count": 2
+          }
+        ],
+        "falseNegativesByAttackPhase": [
+          {
+            "value": "dnsteal",
+            "count": 545
+          },
+          {
+            "value": "",
+            "count": 86
+          },
+          {
+            "value": "service_scans",
+            "count": 28
+          },
+          {
+            "value": "dirb",
+            "count": 18
+          },
+          {
+            "value": "network_scans",
+            "count": 16
+          },
+          {
+            "value": "cracking",
+            "count": 13
+          },
+          {
+            "value": "service_scans;wpscan",
+            "count": 1
+          }
+        ],
+        "meanAnomalyScore": 0.4779004650472159,
+        "maxAnomalyScore": 0.9164550478685607,
+        "possibleCommonCauses": [
+          {
+            "value": "relacion_con_historial_parecida_a_trafico_entrenado",
+            "count": 681
+          },
+          {
+            "value": "fase_o_patron_no_separado_por_el_error_de_reconstruccion",
+            "count": 21
+          },
+          {
+            "value": "score_alto_pero_por_debajo_del_threshold",
+            "count": 5
+          }
+        ]
+      },
+      "artifacts": {
+        "falsePositivesCsv": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/errors/false_positives.csv",
+        "falseNegativesCsv": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/errors/false_negatives.csv"
+      },
+      "validation": "ERROR ANALYSIS OK"
+    },
+    "dnsDetection": {
+      "dnsPortProtocol": "53/udp",
+      "totalBenignDnsRelations": 4868,
+      "totalMaliciousDnsRelations": 552,
+      "falsePositivesInBenignDns": 27,
+      "falseNegativesInMaliciousDns": 552,
+      "dnsMaliciousRecall": 0.0,
+      "benignDnsScoreStats": {
+        "count": 4868,
+        "mean": 0.14571597947941703,
+        "median": 0.0959552560218295,
+        "p95": 0.394230546898289,
+        "p99": 0.8365987058980983,
+        "max": 1.7269081633816692
+      },
+      "maliciousDnsScoreStats": {
+        "count": 552,
+        "mean": 0.5355480944527784,
+        "median": 0.5399009924848578,
+        "p95": 0.5483503209266488,
+        "p99": 0.5571298194232162,
+        "max": 0.5714311188599603
+      },
+      "dnsteal": {
+        "totalRelations": 545,
+        "detectedRelations": 0,
+        "missedRelations": 545,
+        "recall": 0.0,
+        "scoreStats": {
+          "count": 545,
+          "mean": 0.5408052423209585,
+          "median": 0.5399310841471892,
+          "p95": 0.5483629847162765,
+          "p99": 0.5571476462814254,
+          "max": 0.5714311188599603
+        },
+        "scorePercentileAgainstAllTest": {
+          "meanPercentile": 56.081689247051365,
+          "maxPercentile": 56.9237634808479
+        },
+        "topMissedServices": [
+          {
+            "value": "192.168.130.77:53/udp",
+            "count": 545
+          }
+        ]
+      },
+      "comparison": {
+        "dnstealMeanScore": 0.5408052423209585,
+        "dnstealMaxScore": 0.5714311188599603,
+        "benignDnsMeanScore": 0.14571597947941703,
+        "benignDnsMaxScore": 1.7269081633816692,
+        "networkScansMeanScore": 5.497173234279622,
+        "networkScansMaxScore": 5.611836329406673,
+        "serviceScansMeanScore": 5.480079582753119,
+        "serviceScansMaxScore": 6.036735143662939
+      },
+      "reasonHypothesis": [
+        "dnsteal mantiene scores bajos frente al threshold no supervisado",
+        "el puerto/protocolo 53/udp es frecuente y se parece a DNS benigno",
+        "la agregacion por relacion-ventana puede diluir una senal de baja intensidad",
+        "si los bytes/paquetes son parecidos al DNS normal, el error de reconstruccion no sube suficiente"
+      ],
+      "validation": "DNS DETECTION SUMMARY OK"
+    }
+  },
+  "periodMetrics": {
+    "test_complete": {
+      "true_positives": 26208,
+      "false_positives": 603,
+      "true_negatives": 39707,
+      "false_negatives": 707,
+      "precision": 0.9775092312856664,
+      "recall": 0.9737321196358908,
+      "f1_score": 0.9756170196925139,
+      "f1": 0.9756170196925139,
+      "pr_auc": 0.996077944198773,
+      "roc_auc": 0.9963441308679949,
+      "rows": 67225,
+      "anomalies_detected": 26811,
+      "ground_truth_anomalies": 26915,
+      "anomaly_rate": 0.3988248419486798
+    },
+    "benign_test_blocks": {
+      "true_positives": 0,
+      "false_positives": 603,
+      "true_negatives": 39707,
+      "false_negatives": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "f1": 0.0,
+      "pr_auc": null,
+      "roc_auc": null,
+      "rows": 40310,
+      "anomalies_detected": 603,
+      "ground_truth_anomalies": 0,
+      "anomaly_rate": 0.01495906722897544,
+      "false_positive_rate": 0.01495906722897544
+    },
+    "attack_day_17": {
+      "true_positives": 0,
+      "false_positives": 12,
+      "true_negatives": 674,
+      "false_negatives": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0021598272138228943,
+      "roc_auc": 0.326530612244898,
+      "rows": 687,
+      "anomalies_detected": 12,
+      "ground_truth_anomalies": 1,
+      "anomaly_rate": 0.017467248908296942
+    },
+    "attack_day_18": {
+      "true_positives": 26206,
+      "false_positives": 25,
+      "true_negatives": 1136,
+      "false_negatives": 79,
+      "precision": 0.9990469292059014,
+      "recall": 0.9969944835457485,
+      "f1_score": 0.998019651153934,
+      "f1": 0.998019651153934,
+      "pr_auc": 0.9999741800909026,
+      "roc_auc": 0.9994095727660277,
+      "rows": 27446,
+      "anomalies_detected": 26231,
+      "ground_truth_anomalies": 26285,
+      "anomaly_rate": 0.955731254098958
+    }
+  },
+  "phaseRecallSummary": {
+    "phasesEvaluated": [
+      "service_stop",
+      "dnsteal",
+      "network_scans",
+      "service_scans",
+      "wpscan",
+      "dirb",
+      "webshell",
+      "cracking",
+      "reverse_shell",
+      "privilege_escalation"
+    ],
+    "lowestRecallPhases": [
+      {
+        "attack_phase": "dnsteal",
+        "ground_truth_relation_windows": 545,
+        "detected_relation_windows": 0,
+        "missed_relation_windows": 545,
+        "recall": 0.0,
+        "mean_score": 0.5408052423209585,
+        "max_score": 0.5714311188599603
+      },
+      {
+        "attack_phase": "wpscan",
+        "ground_truth_relation_windows": 2,
+        "detected_relation_windows": 1,
+        "missed_relation_windows": 1,
+        "recall": 0.5,
+        "mean_score": 1.3502096112420545,
+        "max_score": 1.966356862903588
+      },
+      {
+        "attack_phase": "dirb",
+        "ground_truth_relation_windows": 41,
+        "detected_relation_windows": 23,
+        "missed_relation_windows": 18,
+        "recall": 0.5609756097560976,
+        "mean_score": 1.553561173187104,
+        "max_score": 4.821707938152333
+      },
+      {
+        "attack_phase": "cracking",
+        "ground_truth_relation_windows": 1207,
+        "detected_relation_windows": 1194,
+        "missed_relation_windows": 13,
+        "recall": 0.9892294946147473,
+        "mean_score": 5.555145807401366,
+        "max_score": 5.98951012496639
+      },
+      {
+        "attack_phase": "service_scans",
+        "ground_truth_relation_windows": 8484,
+        "detected_relation_windows": 8455,
+        "missed_relation_windows": 29,
+        "recall": 0.9965818010372466,
+        "mean_score": 5.480079582753119,
+        "max_score": 6.036735143662939
+      }
+    ],
+    "validation": "PHASE RECALL OK"
+  },
+  "dnsDetectionSummary": {
+    "dnsPortProtocol": "53/udp",
+    "totalBenignDnsRelations": 4868,
+    "totalMaliciousDnsRelations": 552,
+    "falsePositivesInBenignDns": 27,
+    "falseNegativesInMaliciousDns": 552,
+    "dnsMaliciousRecall": 0.0,
+    "benignDnsScoreStats": {
+      "count": 4868,
+      "mean": 0.14571597947941703,
+      "median": 0.0959552560218295,
+      "p95": 0.394230546898289,
+      "p99": 0.8365987058980983,
+      "max": 1.7269081633816692
+    },
+    "maliciousDnsScoreStats": {
+      "count": 552,
+      "mean": 0.5355480944527784,
+      "median": 0.5399009924848578,
+      "p95": 0.5483503209266488,
+      "p99": 0.5571298194232162,
+      "max": 0.5714311188599603
+    },
+    "dnsteal": {
+      "totalRelations": 545,
+      "detectedRelations": 0,
+      "missedRelations": 545,
+      "recall": 0.0,
+      "scoreStats": {
+        "count": 545,
+        "mean": 0.5408052423209585,
+        "median": 0.5399310841471892,
+        "p95": 0.5483629847162765,
+        "p99": 0.5571476462814254,
+        "max": 0.5714311188599603
+      },
+      "scorePercentileAgainstAllTest": {
+        "meanPercentile": 56.081689247051365,
+        "maxPercentile": 56.9237634808479
+      },
+      "topMissedServices": [
+        {
+          "value": "192.168.130.77:53/udp",
+          "count": 545
+        }
+      ]
+    },
+    "comparison": {
+      "dnstealMeanScore": 0.5408052423209585,
+      "dnstealMaxScore": 0.5714311188599603,
+      "benignDnsMeanScore": 0.14571597947941703,
+      "benignDnsMaxScore": 1.7269081633816692,
+      "networkScansMeanScore": 5.497173234279622,
+      "networkScansMaxScore": 5.611836329406673,
+      "serviceScansMeanScore": 5.480079582753119,
+      "serviceScansMaxScore": 6.036735143662939
+    },
+    "reasonHypothesis": [
+      "dnsteal mantiene scores bajos frente al threshold no supervisado",
+      "el puerto/protocolo 53/udp es frecuente y se parece a DNS benigno",
+      "la agregacion por relacion-ventana puede diluir una senal de baja intensidad",
+      "si los bytes/paquetes son parecidos al DNS normal, el error de reconstruccion no sube suficiente"
+    ],
+    "validation": "DNS DETECTION SUMMARY OK"
+  },
+  "errorAnalysis": {
+    "falsePositives": {
+      "total": 603,
+      "topSrcIp": [
+        {
+          "value": "192.168.128.4",
+          "count": 240
+        },
+        {
+          "value": "172.17.130.196",
+          "count": 152
+        },
+        {
+          "value": "192.168.128.195",
+          "count": 40
+        },
+        {
+          "value": "192.168.131.228",
+          "count": 39
+        },
+        {
+          "value": "192.168.128.107",
+          "count": 24
+        },
+        {
+          "value": "172.17.130.37",
+          "count": 22
+        },
+        {
+          "value": "192.168.130.84",
+          "count": 14
+        },
+        {
+          "value": "192.168.131.156",
+          "count": 9
+        },
+        {
+          "value": "192.168.130.110",
+          "count": 8
+        },
+        {
+          "value": "10.35.35.118",
+          "count": 7
+        }
+      ],
+      "topDstIp": [
+        {
+          "value": "172.17.130.37",
+          "count": 54
+        },
+        {
+          "value": "192.168.128.4",
+          "count": 40
+        },
+        {
+          "value": "192.168.128.170",
+          "count": 38
+        },
+        {
+          "value": "54.171.230.55",
+          "count": 35
+        },
+        {
+          "value": "192.168.129.212",
+          "count": 30
+        },
+        {
+          "value": "172.17.130.196",
+          "count": 24
+        },
+        {
+          "value": "34.243.160.129",
+          "count": 24
+        },
+        {
+          "value": "172.17.129.140",
+          "count": 20
+        },
+        {
+          "value": "192.168.255.254",
+          "count": 17
+        },
+        {
+          "value": "91.189.88.142",
+          "count": 11
+        }
+      ],
+      "topServices": [
+        {
+          "value": "54.171.230.55:443/tcp",
+          "count": 35
+        },
+        {
+          "value": "172.17.130.37:443/tcp",
+          "count": 35
+        },
+        {
+          "value": "192.168.128.170:25/tcp",
+          "count": 30
+        },
+        {
+          "value": "34.243.160.129:443/tcp",
+          "count": 24
+        },
+        {
+          "value": "172.17.130.196:1194/udp",
+          "count": 24
+        },
+        {
+          "value": "192.168.128.4:1194/udp",
+          "count": 24
+        },
+        {
+          "value": "192.168.129.212:25/tcp",
+          "count": 24
+        },
+        {
+          "value": "172.17.129.140:443/tcp",
+          "count": 19
+        },
+        {
+          "value": "192.168.255.254:53/udp",
+          "count": 17
+        },
+        {
+          "value": "192.168.128.4:25/tcp",
+          "count": 16
+        }
+      ],
+      "topDstPorts": [
+        {
+          "value": "443",
+          "count": 403
+        },
+        {
+          "value": "25",
+          "count": 82
+        },
+        {
+          "value": "1194",
+          "count": 48
+        },
+        {
+          "value": "80",
+          "count": 35
+        },
+        {
+          "value": "53",
+          "count": 27
+        },
+        {
+          "value": "44404",
+          "count": 1
+        },
+        {
+          "value": "38313",
+          "count": 1
+        },
+        {
+          "value": "123",
+          "count": 1
+        },
+        {
+          "value": "22",
+          "count": 1
+        },
+        {
+          "value": "45584",
+          "count": 1
+        }
+      ],
+      "topWindows": [
+        {
+          "value": "fox_20220119_063100",
+          "count": 10
+        },
+        {
+          "value": "fox_20220119_064500",
+          "count": 6
+        },
+        {
+          "value": "fox_20220118_095100",
+          "count": 6
+        },
+        {
+          "value": "fox_20220118_100500",
+          "count": 5
+        },
+        {
+          "value": "fox_20220118_092100",
+          "count": 5
+        },
+        {
+          "value": "fox_20220119_070300",
+          "count": 5
+        },
+        {
+          "value": "fox_20220118_125000",
+          "count": 5
+        },
+        {
+          "value": "fox_20220117_054800",
+          "count": 5
+        },
+        {
+          "value": "fox_20220117_074700",
+          "count": 5
+        },
+        {
+          "value": "fox_20220118_100100",
+          "count": 5
+        }
+      ],
+      "meanAnomalyScore": 2.627555847350914,
+      "maxAnomalyScore": 5.430463402649818,
+      "possibleCommonCauses": [
+        {
+          "value": "patron_benigno_con_score_alto_por_entrenamiento_corto",
+          "count": 237
+        },
+        {
+          "value": "relacion_no_observada_en_entrenamiento; sin_historial_previo_de_relacion",
+          "count": 182
+        },
+        {
+          "value": "trafico_sin_bytes_o_posible_scan",
+          "count": 170
+        },
+        {
+          "value": "trafico_sin_bytes_o_posible_scan; relacion_no_observada_en_entrenamiento; sin_historial_previo_de_relacion",
+          "count": 14
+        }
+      ]
+    },
+    "falseNegatives": {
+      "total": 707,
+      "topSrcIp": [
+        {
+          "value": "192.168.255.254",
+          "count": 545
+        },
+        {
+          "value": "192.168.130.77",
+          "count": 107
+        },
+        {
+          "value": "172.17.130.196",
+          "count": 54
+        },
+        {
+          "value": "192.168.128.4",
+          "count": 1
+        }
+      ],
+      "topDstIp": [
+        {
+          "value": "192.168.130.77",
+          "count": 545
+        },
+        {
+          "value": "91.189.89.198",
+          "count": 48
+        },
+        {
+          "value": "172.17.130.37",
+          "count": 34
+        },
+        {
+          "value": "91.189.89.199",
+          "count": 20
+        },
+        {
+          "value": "10.35.35.206",
+          "count": 18
+        },
+        {
+          "value": "192.168.255.254",
+          "count": 8
+        },
+        {
+          "value": "192.168.128.195",
+          "count": 8
+        },
+        {
+          "value": "192.168.128.4",
+          "count": 7
+        },
+        {
+          "value": "192.168.128.2",
+          "count": 4
+        },
+        {
+          "value": "172.17.131.81",
+          "count": 4
+        }
+      ],
+      "topServices": [
+        {
+          "value": "192.168.130.77:53/udp",
+          "count": 545
+        },
+        {
+          "value": "91.189.89.198:123/udp",
+          "count": 48
+        },
+        {
+          "value": "172.17.130.37:443/tcp",
+          "count": 30
+        },
+        {
+          "value": "91.189.89.199:123/udp",
+          "count": 20
+        },
+        {
+          "value": "10.35.35.206:443/tcp",
+          "count": 13
+        },
+        {
+          "value": "192.168.255.254:53/udp",
+          "count": 7
+        },
+        {
+          "value": "10.35.35.206:80/tcp",
+          "count": 5
+        },
+        {
+          "value": "172.17.130.37:80/tcp",
+          "count": 4
+        },
+        {
+          "value": "192.168.128.2:67/udp",
+          "count": 4
+        },
+        {
+          "value": "91.189.88.152:80/tcp",
+          "count": 2
+        }
+      ],
+      "falseNegativesByAttackPhase": [
+        {
+          "value": "dnsteal",
+          "count": 545
+        },
+        {
+          "value": "",
+          "count": 86
+        },
+        {
+          "value": "service_scans",
+          "count": 28
+        },
+        {
+          "value": "dirb",
+          "count": 18
+        },
+        {
+          "value": "network_scans",
+          "count": 16
+        },
+        {
+          "value": "cracking",
+          "count": 13
+        },
+        {
+          "value": "service_scans;wpscan",
+          "count": 1
+        }
+      ],
+      "meanAnomalyScore": 0.4779004650472159,
+      "maxAnomalyScore": 0.9164550478685607,
+      "possibleCommonCauses": [
+        {
+          "value": "relacion_con_historial_parecida_a_trafico_entrenado",
+          "count": 681
+        },
+        {
+          "value": "fase_o_patron_no_separado_por_el_error_de_reconstruccion",
+          "count": 21
+        },
+        {
+          "value": "score_alto_pero_por_debajo_del_threshold",
+          "count": 5
+        }
+      ]
+    },
+    "artifacts": {
+      "falsePositivesCsv": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/errors/false_positives.csv",
+      "falseNegativesCsv": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/errors/false_negatives.csv"
+    },
+    "validation": "ERROR ANALYSIS OK"
+  },
+  "precision": 0.9775092312856664,
+  "recall": 0.9737321196358908,
+  "f1_score": 0.9756170196925139,
+  "f1": 0.9756170196925139,
+  "pr_auc": 0.996077944198773,
+  "roc_auc": 0.9963441308679949,
+  "confusionMatrix": {
+    "true_positives": 26208,
+    "false_positives": 603,
+    "true_negatives": 39707,
+    "false_negatives": 707
+  },
+  "leakageAudit": {
+    "status": "ok",
+    "forbiddenColumnsDetected": [],
+    "forbiddenFeaturesDetected": [],
+    "validationCsvUsedOnlyForEvaluation": true,
+    "groundTruthUsedForTrainingCleaningOnly": true,
+    "result": "OK"
+  },
+  "artifacts": {
+    "output_dir": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train",
+    "model_dir": "/workspace/tfg-gnn/models/fox_gnn_v2_netflow/folds/fold_02_base_train",
+    "model": "/workspace/tfg-gnn/models/fox_gnn_v2_netflow/folds/fold_02_base_train/model.pt",
+    "model_config": "/workspace/tfg-gnn/models/fox_gnn_v2_netflow/folds/fold_02_base_train/model_config.json",
+    "feature_config": "/workspace/tfg-gnn/models/fox_gnn_v2_netflow/folds/fold_02_base_train/feature_config.json",
+    "data_model_config": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/model_config.json",
+    "data_feature_config": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/feature_config.json",
+    "fold_config": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/fold_config.json",
+    "training_summary": "/workspace/tfg-gnn/models/fox_gnn_v2_netflow/folds/fold_02_base_train/training_summary.json",
+    "training_metrics": "/workspace/tfg-gnn/models/fox_gnn_v2_netflow/folds/fold_02_base_train/training_metrics.json",
+    "data_training_summary": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/training_summary.json",
+    "data_training_metrics": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/training_metrics.json",
+    "pyg_data": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/pyg_data.pt",
+    "node_mapping": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/node_mapping.json",
+    "edge_mapping": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/edge_mapping.csv",
+    "train_edges": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/train_edges.csv",
+    "test_edges": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/test_edges.csv",
+    "inference_edges": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/inference_edges.csv",
+    "gnn_scores": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/gnn_scores_test.csv",
+    "gnn_scores_all": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/gnn_scores_all.csv",
+    "gnn_scores_by_flow": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/gnn_scores_by_flow_test.csv",
+    "relation_window_evaluation": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/gnn_evaluation_test_relation_window.csv",
+    "flow_level_evaluation": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/gnn_evaluation_flow_level_test.csv",
+    "gnn_metrics": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/gnn_metrics_test.json",
+    "threshold_sweep": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/threshold_sweep.json",
+    "phase_recall": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/phase_recall.csv",
+    "phase_recall_summary": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/phase_recall_summary.json",
+    "dns_detection_summary": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/dns_detection_summary.json",
+    "error_analysis_summary": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/error_analysis_summary.json",
+    "error_analysis_summary_in_errors": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/errors/error_analysis_summary.json",
+    "false_positives": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/errors/false_positives.csv",
+    "false_negatives": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/errors/false_negatives.csv",
+    "leakage_audit": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/leakage_audit.json",
+    "fold_comparison_summary": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_02_base_train/fold_comparison_summary.json",
+    "foldReportMarkdown": "/workspace/tfg-gnn/data/reports/final_report/fold_02_report.md",
+    "foldReportHtml": "/workspace/tfg-gnn/data/reports/final_report/fold_02_report.html"
+  },
+  "elapsedSeconds": 78.057,
+  "validation": "GNN TRAIN SCORE EVALUATE OK",
+  "foldComparison": {
+    "baselineCurrent": {
+      "description": "Pipeline v2 actual con entrenamiento de 2 dias",
+      "train_days": 2,
+      "precision": 0.9663165653215404,
+      "recall": 0.876428905675513,
+      "f1_score": 0.9191804111966065,
+      "pr_auc": 0.9814611591968159,
+      "roc_auc": 0.990037795850515,
+      "anomalies": 27135
+    },
+    "fold1": {
+      "description": "fold_01",
+      "precision": 0.9693485173408267,
+      "recall": 0.9225490886058132,
+      "f1_score": 0.9453699697100821,
+      "pr_auc": 0.9920487312150637,
+      "roc_auc": 0.994135323050343,
+      "anomalies": 27046,
+      "dnstealRecall": 0.0,
+      "day18Recall": 0.9969564390336694,
+      "confusionMatrix": {
+        "true_positives": 26217,
+        "false_positives": 829,
+        "true_negatives": 54855,
+        "false_negatives": 2201
+      }
+    },
+    "interpretation": [
+      "Si Fold 2 mejora dnsteal respecto a Fold 1, dos dias de contexto normal ayudan a distinguir DNS malicioso.",
+      "Si Fold 2 no mejora dnsteal, el problema probablemente es similitud con DNS benigno o bajo error de reconstruccion.",
+      "Si Fold 2 reduce falsos positivos benignos, el segundo dia estabiliza el comportamiento normal.",
+      "Si Fold 2 mantiene recall alto en dia 18, el ataque principal queda bien separado con la arquitectura actual."
+    ],
+    "fold02": {
+      "description": "fold_02 con test temporal posterior",
+      "train_days": 2.0,
+      "test_start": "2022-01-17T00:00:00",
+      "test_end": "2022-01-19T23:59:59",
+      "precision": 0.9775092312856664,
+      "recall": 0.9737321196358908,
+      "f1_score": 0.9756170196925139,
+      "pr_auc": 0.996077944198773,
+      "roc_auc": 0.9963441308679949,
+      "anomalies": 26811,
+      "dnstealRecall": 0.0,
+      "day18Recall": 0.9969944835457485,
+      "confusionMatrix": {
+        "true_positives": 26208,
+        "false_positives": 603,
+        "true_negatives": 39707,
+        "false_negatives": 707
+      }
+    }
+  },
+  "foldReport": {
+    "foldReportMarkdown": "/workspace/tfg-gnn/data/reports/final_report/fold_02_report.md",
+    "foldReportHtml": "/workspace/tfg-gnn/data/reports/final_report/fold_02_report.html"
+  }
+}

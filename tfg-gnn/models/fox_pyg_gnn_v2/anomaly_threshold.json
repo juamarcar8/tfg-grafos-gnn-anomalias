@@ -1,0 +1,16 @@
+{
+  "metric": "mse_edge_attr_reconstruction_error",
+  "threshold": 2.4087750911712646,
+  "percentile": 99.0,
+  "thresholdPercentile": 99.0,
+  "thresholds_by_percentile": {
+    "95.0": 0.6513632535934448,
+    "97.5": 1.136246681213379,
+    "99.0": 2.4087750911712646,
+    "99.5": 5.365604758262634
+  },
+  "computed_on": "clean train + validation PyG v2 edges",
+  "training_edges": 28621,
+  "validation_edges": 7155,
+  "selection_uses_labels": false
+}

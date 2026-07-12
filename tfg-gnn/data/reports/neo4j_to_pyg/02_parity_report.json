@@ -1,0 +1,471 @@
+{
+  "status": "ok",
+  "generatedAt": "2026-07-01T14:04:29.394219+00:00",
+  "scenario": "fox",
+  "inputDir": "/workspace/tfg-gnn/data/gnn/neo4j_to_pyg/fox_fold3",
+  "originalDir": "/workspace/tfg-gnn/data/gnn/netflow_fox/folds/fold_03_pre_attack_train",
+  "counts": {
+    "full": {
+      "neo4j": {
+        "rows": 101093,
+        "windows": 6864,
+        "sourceIps": 53,
+        "services": 29483,
+        "validationJoinKeys": 101093,
+        "relationKeys": 101093
+      },
+      "csv": {
+        "rows": 101093,
+        "windows": 6864,
+        "sourceIps": 53,
+        "services": 29483,
+        "validationJoinKeys": 101093,
+        "relationKeys": 101093
+      }
+    },
+    "train": {
+      "neo4j": {
+        "rows": 35732,
+        "windows": 3425,
+        "sourceIps": 51,
+        "services": 2015,
+        "validationJoinKeys": 35732,
+        "relationKeys": 35732
+      },
+      "csv": {
+        "rows": 35732,
+        "windows": 3425,
+        "sourceIps": 51,
+        "services": 2015,
+        "validationJoinKeys": 35732,
+        "relationKeys": 35732
+      }
+    },
+    "test": {
+      "neo4j": {
+        "rows": 61789,
+        "windows": 3450,
+        "sourceIps": 52,
+        "services": 28364,
+        "validationJoinKeys": 61789,
+        "relationKeys": 61789
+      },
+      "csv": {
+        "rows": 61789,
+        "windows": 3450,
+        "sourceIps": 52,
+        "services": 28364,
+        "validationJoinKeys": 61789,
+        "relationKeys": 61789
+      }
+    }
+  },
+  "keyDiffs": {
+    "full.validationJoinKey": {
+      "column": "validationJoinKey",
+      "available": true,
+      "leftOnly": 0,
+      "rightOnly": 0,
+      "intersection": 101093,
+      "leftOnlySample": [],
+      "rightOnlySample": []
+    },
+    "full.relationKey": {
+      "column": "relationKey",
+      "available": true,
+      "leftOnly": 0,
+      "rightOnly": 0,
+      "intersection": 101093,
+      "leftOnlySample": [],
+      "rightOnlySample": []
+    },
+    "train.validationJoinKey": {
+      "column": "validationJoinKey",
+      "available": true,
+      "leftOnly": 0,
+      "rightOnly": 0,
+      "intersection": 35732,
+      "leftOnlySample": [],
+      "rightOnlySample": []
+    },
+    "test.validationJoinKey": {
+      "column": "validationJoinKey",
+      "available": true,
+      "leftOnly": 0,
+      "rightOnly": 0,
+      "intersection": 61789,
+      "leftOnlySample": [],
+      "rightOnlySample": []
+    }
+  },
+  "numericComparisonFull": [
+    {
+      "column": "avg_bytes_per_flow",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "avg_packets_per_flow",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "bytes_dst_to_src",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "bytes_src_to_dst",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "dst_service_indegree_prior",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "duration_sec",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "flows",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "is_relation_first_seen",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "packets_dst_to_src",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "packets_src_to_dst",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "relation_frequency_prior",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "source_tcp_complete",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "source_tcp_nocomplete",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "source_udp_complete",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "src_fanout_prior",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "total_bytes",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "total_packets",
+      "comparedRows": 101093,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    }
+  ],
+  "numericComparisonTrain": [
+    {
+      "column": "avg_bytes_per_flow",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "avg_packets_per_flow",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "bytes_dst_to_src",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "bytes_src_to_dst",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "dst_service_indegree_prior",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "duration_sec",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "flows",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "is_relation_first_seen",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "packets_dst_to_src",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "packets_src_to_dst",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "relation_frequency_prior",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "source_tcp_complete",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "source_tcp_nocomplete",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "source_udp_complete",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "src_fanout_prior",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "total_bytes",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "total_packets",
+      "comparedRows": 35732,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    }
+  ],
+  "numericComparisonTest": [
+    {
+      "column": "avg_bytes_per_flow",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "avg_packets_per_flow",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "bytes_dst_to_src",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "bytes_src_to_dst",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "dst_service_indegree_prior",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "duration_sec",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "flows",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "is_relation_first_seen",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "packets_dst_to_src",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "packets_src_to_dst",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "relation_frequency_prior",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "source_tcp_complete",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "source_tcp_nocomplete",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "source_udp_complete",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "src_fanout_prior",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "total_bytes",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    },
+    {
+      "column": "total_packets",
+      "comparedRows": 61789,
+      "maxAbsDiff": 0.0,
+      "meanAbsDiff": 0.0,
+      "mismatchedRows": 0
+    }
+  ],
+  "forbiddenFeatureColumnsDetected": [],
+  "notes": [
+    "avg_bytes_per_flow y avg_packets_per_flow pueden diferir si Neo4j conserva medias agregadas frente a medias por flujo del CSV original.",
+    "La paridad operacional exige conteos y claves iguales; las diferencias numéricas se reportan para trazabilidad."
+  ],
+  "parityStatus": "ok",
+  "validation": "NEO4J PYG PARITY OK"
+}

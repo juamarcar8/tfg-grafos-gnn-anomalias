@@ -1,0 +1,554 @@
+{
+  "name": "02 - Construir capas de análisis en Neo4j",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// COMPROBACIÓN DE CONSTRAINTS DE ANÁLISIS\n// ============================================================\n// Neo4j puede devolver HTTP 200 aunque alguna sentencia Cypher\n// haya fallado internamente.\n//\n// Por eso revisamos explícitamente response.errors[] antes de\n// continuar con las escrituras normales sobre el grafo.\n// ============================================================\n\nconst response = $json;\nconst errors = response.errors ?? [];\n\nif (errors.length > 0) {\n  throw new Error(`Neo4j devolvió errores creando constraints: ${JSON.stringify(errors, null, 2)}`);\n}\n\nreturn [\n  {\n    json: {\n      status: \"ok\",\n      message: \"Constraints de análisis creadas correctamente.\",\n      statementsExecuted: response.results?.length ?? 0\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        3568
+      ],
+      "id": "f861f6bb-c0fe-49ce-b88a-a3435f67b02f",
+      "name": "Comprobar constraints de análisis",
+      "notes": "Valida que las constraints auxiliares se hayan creado sin errores antes de ejecutar escrituras sobre el grafo."
+    },
+    {
+      "parameters": {
+        "content": "# Workflow 02 - Construir capas de análisis en Neo4j\n\nEste workflow trabaja sobre el grafo cargado por el Workflow 01.\n\nNo reimporta datos y no ejecuta GNN todavía.\n\nSu objetivo es enriquecer Neo4j con propiedades y nodos auxiliares que faciliten el análisis posterior.",
+        "height": 224,
+        "width": 464
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3584,
+        3296
+      ],
+      "id": "1ad524a9-62dc-4e35-a9a3-fcbc4213d94d",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "# Capas creadas\n\nEste workflow añade:\n\n- clasificación temporal de ventanas\n- marca de ventanas de entrenamiento\n- marca de ventanas/relaciones con actividad maliciosa conocida\n- subredes mediante NetworkSegment\n- fases temporales mediante AttackPhase\n- detección de servicios y relaciones nuevas tras el baseline\n- scope genérico de red mediante FastAPI\n- NetworkZone y TopologySummary para topología agregada",
+        "height": 272,
+        "width": 384
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4112,
+        3248
+      ],
+      "id": "665a6287-6cf2-4694-8dba-3846f056043f",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "# Baseline temporal\n\nSe considera baseline normal el tráfico anterior al primer ataque:\n\n2022-01-17T09:04:46\n\nLas ventanas y relaciones anteriores a ese instante, sin tráfico malicioso ni attacker_flow, se usan como referencia normal.",
+        "height": 240,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4544,
+        3248
+      ],
+      "id": "f493e9b8-7130-434d-a16b-f3d87e8baaae",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "# Criterios de éxito\n\nEl workflow solo se considera correcto si:\n\n- TimeWindow = 6864\n- OBSERVED_IN_WINDOW = 101093\n- CONSUMES = 31606\n- Service = 29483\n- Device > 0\n- TrainingWindow > 0\n- se crean fases temporales\n- se crean segmentos de red",
+        "height": 272,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5104,
+        3248
+      ],
+      "id": "18af7916-d285-43a7-8cec-85dd28f270c7",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        3376,
+        3568
+      ],
+      "id": "152f4954-525b-4b4d-bf2c-e57d8d0eccff",
+      "name": "Inicio Manual"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 02\"].json.neo4j.txUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statements\": [\n    {\n      \"statement\": \"MATCH (d:Device) WITH count(d) AS devices MATCH (s:Service) WITH devices, count(s) AS services MATCH (w:TimeWindow) WITH devices, services, count(w) AS windows MATCH ()-[c:CONSUMES]->() WITH devices, services, windows, count(c) AS consumes MATCH ()-[o:OFFERS]->() WITH devices, services, windows, consumes, count(o) AS offers MATCH ()-[r:OBSERVED_IN_WINDOW]->() RETURN devices, services, windows, consumes, offers, count(r) AS observedInWindow\"\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3760,
+        3568
+      ],
+      "id": "1f1f2bab-a124-4d0a-a496-27d7aae4e9bb",
+      "name": "Validar grafo base en Neo4j",
+      "notes": "Comprueba que el grafo base importado por el Workflow 01 existe antes de enriquecerlo."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 02\"].json.neo4j.txUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statements\": [\n    {\n      \"statement\": \"CREATE CONSTRAINT network_segment_name IF NOT EXISTS FOR (n:NetworkSegment) REQUIRE n.name IS UNIQUE\"\n    },\n    {\n      \"statement\": \"CREATE CONSTRAINT attack_phase_name IF NOT EXISTS FOR (p:AttackPhase) REQUIRE p.name IS UNIQUE\"\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        4192,
+        3568
+      ],
+      "id": "70d42e8b-c3f5-4405-a77e-70e5caac8e2c",
+      "name": "Crear constraints de análisis",
+      "notes": "Crea las constraints necesarias para NetworkSegment y AttackPhase. Se ejecuta separado porque Neo4j no permite mezclar cambios de esquema con escrituras normales en la misma transacción."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 02\"].json.neo4j.txUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statements\": [\n    {\n      \"statement\": \"MATCH (w:TimeWindow) REMOVE w:TrainingWindow, w:KnownAttackWindow, w:BackgroundWindow RETURN count(w) AS cleanedWindowLabels\"\n    },\n    {\n      \"statement\": \"MATCH (w:TimeWindow) OPTIONAL MATCH ()-[r:OBSERVED_IN_WINDOW]->() WHERE r.windowId = w.windowId WITH w, replace(toString(w.start), ' ', 'T') AS startNorm, sum(coalesce(r.trainEligibleFlows, 0)) AS relTrainEligibleFlows, sum(coalesce(r.maliciousFlows, 0)) AS relMaliciousFlows, sum(coalesce(r.attackerFlows, 0)) AS relAttackerFlows SET w.startNorm = startNorm, w.relTrainEligibleFlows = relTrainEligibleFlows, w.relMaliciousFlows = relMaliciousFlows, w.relAttackerFlows = relAttackerFlows, w.hasTrainingTraffic = coalesce(w.trainEligibleFlows, 0) > 0 OR relTrainEligibleFlows > 0, w.hasKnownMaliciousTraffic = coalesce(w.maliciousFlows, 0) > 0 OR coalesce(w.attackerFlows, 0) > 0 OR relMaliciousFlows > 0 OR relAttackerFlows > 0, w.hasKnownAttackTime = coalesce(w.isAttackWindow, false) = true RETURN count(w) AS enrichedWindows\"\n    },\n    {\n      \"statement\": \"MATCH (w:TimeWindow) SET w.isTrainingCandidate = w.startNorm < $firstAttackTs AND coalesce(w.hasTrainingTraffic, false) = true, w.hasMixedTrainingTraffic = w.startNorm < $firstAttackTs AND coalesce(w.hasTrainingTraffic, false) = true AND coalesce(w.hasKnownMaliciousTraffic, false) = true, w.timelinePhase = CASE WHEN coalesce(w.hasKnownAttackTime, false) = true THEN 'known_attack_window' WHEN w.startNorm < $firstAttackTs AND coalesce(w.hasTrainingTraffic, false) = true THEN 'pre_attack_training_candidate' WHEN coalesce(w.hasKnownMaliciousTraffic, false) = true THEN 'labeled_malicious_or_attacker_activity' ELSE 'post_first_attack_background' END RETURN count(w) AS classifiedWindows\",\n      \"parameters\": {\n        \"firstAttackTs\": \"2022-01-17T09:04:46\"\n      }\n    },\n    {\n      \"statement\": \"MATCH (w:TimeWindow) WHERE w.isTrainingCandidate = true SET w:TrainingWindow RETURN count(w) AS trainingWindows\"\n    },\n    {\n      \"statement\": \"MATCH (w:TimeWindow) WHERE w.timelinePhase = 'known_attack_window' SET w:KnownAttackWindow RETURN count(w) AS knownAttackWindows\"\n    },\n    {\n      \"statement\": \"MATCH (w:TimeWindow) WHERE w.timelinePhase = 'post_first_attack_background' SET w:BackgroundWindow RETURN count(w) AS backgroundWindows\"\n    },\n    {\n      \"statement\": \"MATCH ()-[r:OBSERVED_IN_WINDOW]->() SET r.hasKnownMalicious = coalesce(r.maliciousFlows, 0) > 0 OR coalesce(r.attackerFlows, 0) > 0, r.isTrainingCandidate = coalesce(r.trainEligibleFlows, 0) > 0 AND coalesce(r.maliciousFlows, 0) = 0 AND coalesce(r.attackerFlows, 0) = 0, r.timelinePhase = CASE WHEN coalesce(r.maliciousFlows, 0) > 0 OR coalesce(r.attackerFlows, 0) > 0 THEN 'known_malicious_relation' WHEN coalesce(r.trainEligibleFlows, 0) > 0 THEN 'training_relation' ELSE 'background_relation' END RETURN count(r) AS updatedObservedRelationships\"\n    },\n    {\n      \"statement\": \"MATCH ()-[r:CONSUMES]->() WITH r, replace(toString(r.firstSeen), ' ', 'T') AS firstSeenNorm SET r.firstSeenNorm = firstSeenNorm, r.hasKnownMalicious = coalesce(r.maliciousFlows, 0) > 0 OR coalesce(r.attackerFlows, 0) > 0, r.isNewAfterBaseline = firstSeenNorm >= $firstAttackTs, r.timelinePhase = CASE WHEN firstSeenNorm < $firstAttackTs THEN 'pre_attack' ELSE 'post_first_attack' END RETURN count(r) AS updatedConsumes\",\n      \"parameters\": {\n        \"firstAttackTs\": \"2022-01-17T09:04:46\"\n      }\n    },\n    {\n      \"statement\": \"MATCH (d:Device) WHERE d.network IS NOT NULL AND trim(toString(d.network)) <> '' MERGE (n:NetworkSegment {name: toString(d.network)}) MERGE (d)-[:BELONGS_TO]->(n) RETURN count(DISTINCT n) AS networkSegments, count(d) AS linkedDevices\"\n    },\n    {\n      \"statement\": \"MATCH (w:TimeWindow) WITH w, CASE WHEN w.dominantAttackPhase IS NULL OR trim(toString(w.dominantAttackPhase)) = '' THEN 'unknown' ELSE toString(w.dominantAttackPhase) END AS phaseName MERGE (p:AttackPhase {name: phaseName}) MERGE (w)-[:HAS_PHASE]->(p) RETURN count(DISTINCT p) AS attackPhases, count(w) AS linkedWindows\"\n    },\n    {\n      \"statement\": \"MATCH (:Device)-[r:CONSUMES]->(s:Service) WITH s, min(r.firstSeenNorm) AS firstSeen, max(r.lastSeen) AS lastSeen, sum(coalesce(r.flows, 0)) AS totalFlows, sum(coalesce(r.totalBytes, 0)) AS totalBytes SET s.firstSeen = firstSeen, s.lastSeen = lastSeen, s.totalFlows = totalFlows, s.totalBytes = totalBytes, s.isNewAfterBaseline = firstSeen >= $firstAttackTs RETURN count(s) AS servicesUpdated\",\n      \"parameters\": {\n        \"firstAttackTs\": \"2022-01-17T09:04:46\"\n      }\n    },\n    {\n      \"statement\": \"MATCH (d:Device)-[r:CONSUMES]->(:Service) WITH d, min(r.firstSeenNorm) AS clientFirstSeen, max(r.lastSeen) AS clientLastSeen, count(r) AS consumedServices SET d.clientFirstSeen = clientFirstSeen, d.clientLastSeen = clientLastSeen, d.consumedServices = consumedServices RETURN count(d) AS clientDevicesUpdated\"\n    },\n    {\n      \"statement\": \"MATCH (d:Device)-[:OFFERS]->(s:Service) WITH d, min(s.firstSeen) AS serverFirstSeen, max(s.lastSeen) AS serverLastSeen, count(s) AS offeredServices SET d.serverFirstSeen = serverFirstSeen, d.serverLastSeen = serverLastSeen, d.offeredServices = offeredServices RETURN count(d) AS serverDevicesUpdated\"\n    },\n    {\n      \"statement\": \"MATCH (d:Device) WITH d, CASE WHEN d.clientFirstSeen IS NULL THEN d.serverFirstSeen WHEN d.serverFirstSeen IS NULL THEN d.clientFirstSeen WHEN d.clientFirstSeen <= d.serverFirstSeen THEN d.clientFirstSeen ELSE d.serverFirstSeen END AS firstSeen, CASE WHEN d.clientLastSeen IS NULL THEN d.serverLastSeen WHEN d.serverLastSeen IS NULL THEN d.clientLastSeen WHEN d.clientLastSeen >= d.serverLastSeen THEN d.clientLastSeen ELSE d.serverLastSeen END AS lastSeen SET d.firstSeen = firstSeen, d.lastSeen = lastSeen, d.isNewAfterBaseline = firstSeen >= $firstAttackTs RETURN count(d) AS devicesUpdated\",\n      \"parameters\": {\n        \"firstAttackTs\": \"2022-01-17T09:04:46\"\n      }\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        4608,
+        3568
+      ],
+      "id": "263b9af9-712b-417f-89ce-547fd6a5395b",
+      "name": "Construir capas de análisis en Neo4j",
+      "notes": "Clasifica ventanas y relaciones, crea subredes, fases temporales y marcas de novedad. No incluye constraints porque Neo4j no permite mezclar schema changes y escrituras normales en la misma transacción."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// COMPROBACIÓN DE RESPUESTA DE NEO4J\n// ============================================================\n// Neo4j puede devolver HTTP 200 aunque alguna sentencia Cypher\n// haya fallado internamente.\n//\n// Por eso revisamos explícitamente response.errors[].\n// ============================================================\n\nconst response = $json;\nconst errors = response.errors ?? [];\n\nif (errors.length > 0) {\n  throw new Error(`Neo4j devolvió errores construyendo capas: ${JSON.stringify(errors, null, 2)}`);\n}\n\nreturn [\n  {\n    json: {\n      status: \"ok\",\n      message: \"Capas de análisis creadas correctamente en Neo4j.\",\n      statementsExecuted: response.results?.length ?? 0\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4848,
+        3568
+      ],
+      "id": "3ce4bb2b-3c3e-47a2-b094-10c06bf4c9ab",
+      "name": "Comprobar construcción de capas",
+      "notes": "Comprueba que Neo4j no ha devuelto errores internos al construir las capas de análisis."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 02\"].json.neo4j.txUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statements\": [\n    {\n      \"statement\": \"MATCH (w:TimeWindow) WITH count(w) AS windows, sum(CASE WHEN coalesce(w.isTrainingCandidate, false) = true THEN 1 ELSE 0 END) AS trainingWindows, sum(CASE WHEN coalesce(w.hasMixedTrainingTraffic, false) = true THEN 1 ELSE 0 END) AS mixedTrainingWindows, sum(CASE WHEN w.timelinePhase = 'known_attack_window' THEN 1 ELSE 0 END) AS knownAttackWindows, sum(CASE WHEN w.timelinePhase = 'post_first_attack_background' THEN 1 ELSE 0 END) AS backgroundWindows, sum(CASE WHEN coalesce(w.hasKnownMaliciousTraffic, false) = true THEN 1 ELSE 0 END) AS windowsWithKnownMaliciousTraffic MATCH ()-[r:OBSERVED_IN_WINDOW]->() WITH windows, trainingWindows, mixedTrainingWindows, knownAttackWindows, backgroundWindows, windowsWithKnownMaliciousTraffic, count(r) AS observedInWindow, sum(CASE WHEN coalesce(r.hasKnownMalicious, false) = true THEN 1 ELSE 0 END) AS maliciousObservedRelationships, sum(CASE WHEN coalesce(r.isTrainingCandidate, false) = true THEN 1 ELSE 0 END) AS trainingObservedRelationships MATCH ()-[c:CONSUMES]->() WITH windows, trainingWindows, mixedTrainingWindows, knownAttackWindows, backgroundWindows, windowsWithKnownMaliciousTraffic, observedInWindow, maliciousObservedRelationships, trainingObservedRelationships, count(c) AS consumes, sum(CASE WHEN coalesce(c.isNewAfterBaseline, false) = true THEN 1 ELSE 0 END) AS newConsumesAfterBaseline, sum(CASE WHEN coalesce(c.hasKnownMalicious, false) = true THEN 1 ELSE 0 END) AS maliciousConsumes MATCH (s:Service) WITH windows, trainingWindows, mixedTrainingWindows, knownAttackWindows, backgroundWindows, windowsWithKnownMaliciousTraffic, observedInWindow, maliciousObservedRelationships, trainingObservedRelationships, consumes, newConsumesAfterBaseline, maliciousConsumes, count(s) AS services, sum(CASE WHEN coalesce(s.isNewAfterBaseline, false) = true THEN 1 ELSE 0 END) AS newServicesAfterBaseline MATCH (d:Device) WITH windows, trainingWindows, mixedTrainingWindows, knownAttackWindows, backgroundWindows, windowsWithKnownMaliciousTraffic, observedInWindow, maliciousObservedRelationships, trainingObservedRelationships, consumes, newConsumesAfterBaseline, maliciousConsumes, services, newServicesAfterBaseline, count(d) AS devices, sum(CASE WHEN coalesce(d.isNewAfterBaseline, false) = true THEN 1 ELSE 0 END) AS newDevicesAfterBaseline MATCH (n:NetworkSegment) WITH windows, trainingWindows, mixedTrainingWindows, knownAttackWindows, backgroundWindows, windowsWithKnownMaliciousTraffic, observedInWindow, maliciousObservedRelationships, trainingObservedRelationships, consumes, newConsumesAfterBaseline, maliciousConsumes, services, newServicesAfterBaseline, devices, newDevicesAfterBaseline, count(n) AS networkSegments MATCH (p:AttackPhase) RETURN windows, trainingWindows, mixedTrainingWindows, knownAttackWindows, backgroundWindows, windowsWithKnownMaliciousTraffic, observedInWindow, maliciousObservedRelationships, trainingObservedRelationships, consumes, newConsumesAfterBaseline, maliciousConsumes, services, newServicesAfterBaseline, devices, newDevicesAfterBaseline, networkSegments, count(p) AS attackPhases\"\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        5056,
+        3568
+      ],
+      "id": "0c77a0ad-4e0d-44b9-bae2-8508f1b2b306",
+      "name": "Generar resumen de análisis",
+      "notes": "Consulta un resumen de las capas analíticas creadas para generar la salida final del workflow."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// CONFIGURACIÓN DEL WORKFLOW 02\n// ============================================================\n// Este workflow no importa datos nuevos.\n// Trabaja sobre el grafo creado por el Workflow 01.\n//\n// Objetivo:\n// - validar que Neo4j contiene el grafo base\n// - crear capas analíticas\n// - marcar ventanas normales, de ataque y post-ataque\n// - crear nodos auxiliares de subred y fase temporal\n// - preparar Neo4j para análisis explicable y futura GNN\n// ============================================================\n\nreturn [\n  {\n    json: {\n      workflowName: \"02 - Construir capas de análisis en Neo4j\",\n\n      neo4j: {\n        txUrl: \"http://TFG-neo4j:7474/db/neo4j/tx/commit\"\n      },\n\n      api: {\n        enrichNetworkScopeUrl: \"http://TFG-gnn:8000/neo4j/enrich-network-scope\",\n        buildNetworkTopologyUrl: \"http://TFG-gnn:8000/neo4j/build-network-topology\"\n      },\n\n      timeline: {\n        firstAttackTs: \"2022-01-17T09:04:46\"\n      },\n\n      expected: {\n        windows: 6864,\n        observedInWindow: 101093,\n        consumes: 31606,\n        services: 29483,\n        offers: 29483,\n        minDevices: 1,\n        minTrainingWindows: 1,\n        minNetworkSegments: 1,\n        minAttackPhases: 1,\n        minEnterpriseAssets: 1,\n        minNetworkZones: 1\n      }\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3552,
+        3568
+      ],
+      "id": "530015e2-9dc3-48e7-b952-a1a1d2fbad03",
+      "name": "Configuración del Workflow 02",
+      "notes": "Define la URL HTTP de Neo4j, el inicio temporal del ataque y los conteos esperados del grafo base."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// RESUMEN FINAL DEL WORKFLOW 02\n// ============================================================\n// Este nodo valida que las capas analíticas se han construido\n// correctamente y devuelve un resumen limpio para documentar\n// la ejecución del workflow.\n//\n// Nota importante:\n// En este dataset hay ventanas pre-ataque con tráfico train_eligible\n// mezclado con tráfico excluido a nivel de ventana. Por eso el workflow\n// marca TrainingWindow cuando la ventana contiene tráfico de entrenamiento\n// antes del primer ataque, y conserva mixedTrainingWindows como aviso.\n// ============================================================\n\nconst expected = $node[\"Configuración del Workflow 02\"].json.expected;\nconst response = $json;\n\nconst errors = response.errors ?? [];\n\nif (errors.length > 0) {\n  throw new Error(`Neo4j devolvió errores generando el resumen: ${JSON.stringify(errors, null, 2)}`);\n}\n\nconst row = response.results?.[0]?.data?.[0]?.row;\n\nif (!row) {\n  throw new Error(\"Neo4j no devolvió el resumen de análisis.\");\n}\n\nconst [\n  windows,\n  trainingWindows,\n  mixedTrainingWindows,\n  knownAttackWindows,\n  backgroundWindows,\n  windowsWithKnownMaliciousTraffic,\n  observedInWindow,\n  maliciousObservedRelationships,\n  trainingObservedRelationships,\n  consumes,\n  newConsumesAfterBaseline,\n  maliciousConsumes,\n  services,\n  newServicesAfterBaseline,\n  devices,\n  newDevicesAfterBaseline,\n  networkSegments,\n  attackPhases,\n] = row;\n\nfunction assertEqual(name, actual, expectedValue) {\n  if (actual !== expectedValue) {\n    throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`);\n  }\n}\n\nassertEqual(\"TimeWindow\", windows, expected.windows);\nassertEqual(\"OBSERVED_IN_WINDOW\", observedInWindow, expected.observedInWindow);\nassertEqual(\"CONSUMES\", consumes, expected.consumes);\nassertEqual(\"Service\", services, expected.services);\n\nif (devices < expected.minDevices) {\n  throw new Error(`Device incorrecto. Mínimo=${expected.minDevices}, obtenido=${devices}`);\n}\n\nif (trainingWindows < expected.minTrainingWindows) {\n  throw new Error(`TrainingWindow incorrecto. Mínimo=${expected.minTrainingWindows}, obtenido=${trainingWindows}`);\n}\n\nif (networkSegments < expected.minNetworkSegments) {\n  throw new Error(`NetworkSegment incorrecto. Mínimo=${expected.minNetworkSegments}, obtenido=${networkSegments}`);\n}\n\nif (attackPhases < expected.minAttackPhases) {\n  throw new Error(`AttackPhase incorrecto. Mínimo=${expected.minAttackPhases}, obtenido=${attackPhases}`);\n}\n\nconst trainingNote = mixedTrainingWindows > 0\n  ? \"Hay ventanas de entrenamiento con tráfico excluido mezclado a nivel de ventana; el entrenamiento limpio debe hacerse preferentemente a nivel de relación/flujo train_eligible.\"\n  : \"Las ventanas de entrenamiento no presentan mezcla con tráfico excluido.\";\n\nreturn [\n  {\n    json: {\n      status: \"ok\",\n      message: \"Workflow 02 completado correctamente. Capas de análisis construidas en Neo4j.\",\n\n      windows,\n      trainingWindows,\n      mixedTrainingWindows,\n      trainingNote,\n\n      knownAttackWindows,\n      backgroundWindows,\n      windowsWithKnownMaliciousTraffic,\n\n      observedInWindow,\n      maliciousObservedRelationships,\n      trainingObservedRelationships,\n\n      consumes,\n      newConsumesAfterBaseline,\n      maliciousConsumes,\n\n      services,\n      newServicesAfterBaseline,\n\n      devices,\n      newDevicesAfterBaseline,\n\n      networkSegments,\n      attackPhases,\n\n      validation: \"NEO4J ANALYSIS LAYERS OK\"\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5248,
+        3568
+      ],
+      "id": "9681174b-771d-4bba-a2da-537c9d599bad",
+      "name": "Resumen final del Workflow 02",
+      "notes": "Valida los conteos finales y devuelve un resumen limpio de las capas analíticas creadas."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// COMPROBACIÓN DEL GRAFO BASE\n// ============================================================\n// Este nodo valida que Neo4j contiene los elementos mínimos\n// generados por el Workflow 01.\n//\n// Si falta algo, el workflow se detiene.\n// ============================================================\n\nconst expected = $node[\"Configuración del Workflow 02\"].json.expected;\nconst response = $json;\n\nconst errors = response.errors ?? [];\n\nif (errors.length > 0) {\n  throw new Error(`Neo4j devolvió errores: ${JSON.stringify(errors, null, 2)}`);\n}\n\nconst row = response.results?.[0]?.data?.[0]?.row;\n\nif (!row) {\n  throw new Error(\"Neo4j no devolvió los conteos del grafo base.\");\n}\n\nconst [\n  devices,\n  services,\n  windows,\n  consumes,\n  offers,\n  observedInWindow,\n] = row;\n\nfunction assertEqual(name, actual, expectedValue) {\n  if (actual !== expectedValue) {\n    throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`);\n  }\n}\n\nif (devices < expected.minDevices) {\n  throw new Error(`Device incorrecto. Mínimo=${expected.minDevices}, obtenido=${devices}`);\n}\n\nassertEqual(\"Service\", services, expected.services);\nassertEqual(\"TimeWindow\", windows, expected.windows);\nassertEqual(\"CONSUMES\", consumes, expected.consumes);\nassertEqual(\"OFFERS\", offers, expected.offers);\nassertEqual(\"OBSERVED_IN_WINDOW\", observedInWindow, expected.observedInWindow);\n\nreturn [\n  {\n    json: {\n      status: \"ok\",\n      message: \"Grafo base validado correctamente.\",\n      devices,\n      services,\n      windows,\n      consumes,\n      offers,\n      observedInWindow\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3968,
+        3568
+      ],
+      "id": "efffd912-24e5-48e0-a583-7d20af6c13a2",
+      "name": "Comprobar grafo base",
+      "notes": "Valida que Neo4j contiene el grafo base esperado antes de crear capas analíticas."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 02\"].json.api.enrichNetworkScopeUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"update_device_labels\": true,\n  \"update_service_labels\": true\n}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "enriquecer-scope-de-red",
+      "name": "Enriquecer scope de red",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3360,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const response = $json;\nconst expected = $node[\"Configuración del Workflow 02\"].json.expected;\nif (response.status !== \"ok\") throw new Error(`Scope no terminó ok: ${response.status}`);\nif (response.validation !== \"NETWORK SCOPE OK\") throw new Error(`validation scope incorrecta: ${response.validation}`);\nif ((response.enterpriseAssets ?? 0) < expected.minEnterpriseAssets) throw new Error(`enterpriseAssets insuficiente: ${response.enterpriseAssets}`);\nreturn [{ json: { status: \"ok\", networkScopeValidation: response.validation, totalDevices: response.totalDevices, enterpriseAssets: response.enterpriseAssets, externalEndpoints: response.externalEndpoints, specialEndpoints: response.specialEndpoints, totalServices: response.totalServices, enterpriseServices: response.enterpriseServices, externalServices: response.externalServices, specialServices: response.specialServices, outputSummary: response.outputSummary } }];"
+      },
+      "id": "validar-scope-de-red",
+      "name": "Validar scope de red",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 02\"].json.api.buildNetworkTopologyUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"include_external_summary\": true,\n  \"rebuild_zone_relationships\": true\n}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "construir-topología-de-red",
+      "name": "Construir topología de red",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3840,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const layers = $node[\"Resumen final del Workflow 02\"].json;\nconst scope = $node[\"Validar scope de red\"].json;\nconst topology = $json;\nconst expected = $node[\"Configuración del Workflow 02\"].json.expected;\nif (topology.status !== \"ok\") throw new Error(`Topología no terminó ok: ${topology.status}`);\nif (topology.validation !== \"NETWORK TOPOLOGY OK\") throw new Error(`validation topología incorrecta: ${topology.validation}`);\nif ((topology.networkZones ?? 0) < expected.minNetworkZones) throw new Error(`networkZones insuficiente: ${topology.networkZones}`);\nreturn [{ json: { ...layers, networkScopeValidation: scope.networkScopeValidation, topologyValidation: topology.validation, enterpriseAssets: scope.enterpriseAssets, externalEndpoints: scope.externalEndpoints, specialEndpoints: scope.specialEndpoints, enterpriseServices: scope.enterpriseServices, externalServices: scope.externalServices, specialServices: scope.specialServices, networkZones: topology.networkZones, zoneCommunications: topology.zoneCommunications, scopeSummary: scope.outputSummary, topologySummary: topology.outputSummary, validation: \"NEO4J ANALYSIS LAYERS AND NETWORK SCOPE OK\" } }];"
+      },
+      "id": "resumen-final-del-workflow-02---scop",
+      "name": "Resumen final del Workflow 02 - scope y topología",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        360
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Comprobar constraints de análisis1": {
+      "main": [
+        []
+      ]
+    },
+    "Comprobar constraints de análisis": {
+      "main": [
+        [
+          {
+            "node": "Construir capas de análisis en Neo4j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inicio Manual": {
+      "main": [
+        [
+          {
+            "node": "Configuración del Workflow 02",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar grafo base en Neo4j": {
+      "main": [
+        [
+          {
+            "node": "Comprobar grafo base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear constraints de análisis": {
+      "main": [
+        [
+          {
+            "node": "Comprobar constraints de análisis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construir capas de análisis en Neo4j": {
+      "main": [
+        [
+          {
+            "node": "Comprobar construcción de capas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar construcción de capas": {
+      "main": [
+        [
+          {
+            "node": "Generar resumen de análisis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar resumen de análisis": {
+      "main": [
+        [
+          {
+            "node": "Resumen final del Workflow 02",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración del Workflow 02": {
+      "main": [
+        [
+          {
+            "node": "Validar grafo base en Neo4j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar grafo base": {
+      "main": [
+        [
+          {
+            "node": "Crear constraints de análisis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen final del Workflow 02": {
+      "main": [
+        [
+          {
+            "node": "Enriquecer scope de red",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enriquecer scope de red": {
+      "main": [
+        [
+          {
+            "node": "Validar scope de red",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar scope de red": {
+      "main": [
+        [
+          {
+            "node": "Construir topología de red",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construir topología de red": {
+      "main": [
+        [
+          {
+            "node": "Resumen final del Workflow 02 - scope y topología",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "04741b5d-a2a3-424d-ae09-4af3414f36ac",
+  "meta": {
+    "instanceId": "11e2d05340018261198842b82d7837bb5b9a52c3dfc1ebf8a2b1c4b4065dce39"
+  },
+  "id": "4tLGNCtTWvpBI2aj",
+  "tags": []
+}

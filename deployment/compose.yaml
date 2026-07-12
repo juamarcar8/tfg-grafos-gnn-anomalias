@@ -1,0 +1,98 @@
+name: tfg-anomaly-detection
+
+services:
+  neo4j:
+    image: docker.io/library/neo4j:5-community
+    container_name: TFG-neo4j
+    restart: unless-stopped
+    networks:
+      - tfg-net
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: "${NEO4J_USER}/${NEO4J_PASSWORD}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD}"
+      NEO4J_server_memory_heap_initial__size: "${NEO4J_HEAP_INITIAL:-1G}"
+      NEO4J_server_memory_heap_max__size: "${NEO4J_HEAP_MAX:-2G}"
+      NEO4J_server_memory_pagecache_size: "${NEO4J_PAGECACHE:-1G}"
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_import:/var/lib/neo4j/import
+      - neo4j_plugins:/plugins
+      - ../tfg-neo4j/cypher:/workspace/cypher:ro,Z
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - cypher-shell -u "${NEO4J_USER}" -p "$${NEO4J_PASSWORD}" "RETURN 1;" >/dev/null 2>&1
+      interval: 15s
+      timeout: 10s
+      retries: 20
+
+  gnn:
+    build:
+      context: ..
+      dockerfile: deployment/Containerfile.gnn
+    image: localhost/tfg-gnn:cpu
+    container_name: TFG-gnn
+    restart: unless-stopped
+    networks:
+      - tfg-net
+    ports:
+      - "8000:8000"
+    environment:
+      NEO4J_URI: bolt://TFG-neo4j:7687
+      NEO4J_USER: "${NEO4J_USER}"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD}"
+      FOX_RAW_DIR: data/raw/fox
+      FOX_PROCESSED_DIR: data/processed/fox
+      GNN_OUTPUT_DIR: data/gnn
+      WINDOW_SECONDS: "${WINDOW_SECONDS:-60}"
+      FIRST_ATTACK_TS: "${FIRST_ATTACK_TS:-2022-01-17 09:04:46}"
+    volumes:
+      - ../:/workspace:Z
+    working_dir: /workspace/tfg-gnn
+    depends_on:
+      - neo4j
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.20.9
+    container_name: TFG-n8n
+    restart: unless-stopped
+    networks:
+      - tfg-net
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY}"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: "${GENERIC_TIMEZONE:-Europe/Madrid}"
+      TZ: "${GENERIC_TIMEZONE:-Europe/Madrid}"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ../tfg-n8n/workflows:/files/workflows:ro,Z
+    depends_on:
+      - gnn
+
+networks:
+  tfg-net:
+    name: tfg-net
+    external: true
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+  neo4j_import:
+  neo4j_plugins:
+  n8n_data:

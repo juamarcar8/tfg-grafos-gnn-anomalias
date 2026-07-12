@@ -1,0 +1,197 @@
+{
+  "status": "ok",
+  "step": "train_pyg_gnn_v2_model",
+  "modelType": "pyg_gnn_v2",
+  "model_type": "pyg_gnn_v2",
+  "architecture": "edge_aware_graph_autoencoder_v2",
+  "convType": "GINEConv",
+  "rows_used": 35776,
+  "train_edges": 28621,
+  "val_edges": 7155,
+  "messageEdges": 57242,
+  "final_train_loss": 0.07900145649909973,
+  "final_validation_loss": 0.08379247784614563,
+  "min_validation_loss": 0.08379247784614563,
+  "best_epoch": 80,
+  "threshold": {
+    "metric": "mse_edge_attr_reconstruction_error",
+    "threshold": 2.4087750911712646,
+    "percentile": 99.0,
+    "thresholdPercentile": 99.0,
+    "thresholds_by_percentile": {
+      "95.0": 0.6513632535934448,
+      "97.5": 1.136246681213379,
+      "99.0": 2.4087750911712646,
+      "99.5": 5.365604758262634
+    },
+    "computed_on": "clean train + validation PyG v2 edges",
+    "training_edges": 28621,
+    "validation_edges": 7155,
+    "selection_uses_labels": false
+  },
+  "thresholdPercentile": 99.0,
+  "thresholds_by_percentile": {
+    "95.0": 0.6513632535934448,
+    "97.5": 1.136246681213379,
+    "99.0": 2.4087750911712646,
+    "99.5": 5.365604758262634
+  },
+  "usesPytorchGeometric": true,
+  "usesTorchGeometricData": true,
+  "usesMessagePassing": true,
+  "usesEdgeIndex": true,
+  "usesEdgeAttrInMessagePassing": true,
+  "usesCleanTrainMessageGraph": true,
+  "messageGraphSource": "clean_train_edges_only",
+  "forbiddenFeatureColumnsUsed": [],
+  "quality": {
+    "labels_used_as_features": false,
+    "attacker_role_used_as_feature": false,
+    "scope_or_service_kind_used_as_feature": false,
+    "uses_inference_edges_for_training": false,
+    "threshold_selection_uses_labels": false,
+    "forbidden_feature_columns_used": []
+  },
+  "datasetSummary": {
+    "status": "ok",
+    "step": "prepare_pyg_v2_dataset_from_csv",
+    "outputDir": "/workspace/tfg-gnn/data/gnn/fox_graph/pyg_v2",
+    "totalNodes": 40853,
+    "deviceNodes": 11370,
+    "serviceNodes": 29483,
+    "messageEdges": 57242,
+    "trainScoreEdges": 28621,
+    "valScoreEdges": 7155,
+    "cleanEdgesTotal": 35776,
+    "inferenceEdges": 101093,
+    "nodeFeatureDim": 16,
+    "edgeFeatureDim": 10,
+    "nodeFeatures": [
+      "isDevice",
+      "isService",
+      "cleanTrainDegree",
+      "cleanTrainInDegree",
+      "cleanTrainOutDegree",
+      "logCleanTrainDegree",
+      "cleanTrainFlows",
+      "cleanTrainBytes",
+      "cleanTrainPackets",
+      "logCleanTrainFlows",
+      "logCleanTrainBytes",
+      "logCleanTrainPackets",
+      "cleanTrainUniqueNeighbors",
+      "logCleanTrainUniqueNeighbors",
+      "servicePort",
+      "serviceProtoCode"
+    ],
+    "edgeFeatures": [
+      "flows",
+      "totalBytes",
+      "totalPackets",
+      "avgBytesPerFlow",
+      "avgPacketsPerFlow",
+      "dstPort",
+      "protoCode",
+      "logFlows",
+      "logBytes",
+      "logPackets"
+    ],
+    "usesTorchGeometricData": true,
+    "usesPytorchGeometric": true,
+    "hasEdgeIndex": true,
+    "hasX": true,
+    "hasEdgeAttr": true,
+    "usesCleanTrainMessageGraph": true,
+    "messageGraphSource": "clean_train_edges_only",
+    "forbiddenFeatureColumns": [
+      "label",
+      "labels",
+      "Label",
+      "Attack",
+      "malicious",
+      "maliciousFlows",
+      "attacker",
+      "attackerFlows",
+      "role",
+      "srcRole",
+      "dstRole",
+      "phase",
+      "dominantAttackPhase",
+      "scope",
+      "assetScope",
+      "serviceScope",
+      "serviceKind",
+      "isProtectedEnterpriseAsset",
+      "isKnownScenarioAsset",
+      "isCandidateEnterpriseService",
+      "isScannedPortEndpoint",
+      "dominantLabel",
+      "evalIsMalicious",
+      "evalIsAttackerRelated",
+      "hasKnownMalicious"
+    ],
+    "forbiddenFeatureColumnsUsed": [],
+    "artifacts": {
+      "pyg_data_v2": {
+        "path": "/workspace/tfg-gnn/data/gnn/fox_graph/pyg_v2/pyg_data_v2.pt",
+        "exists": true,
+        "size_bytes": 30909388
+      },
+      "pyg_dataset_v2_summary": {
+        "path": "/workspace/tfg-gnn/data/gnn/fox_graph/pyg_v2/pyg_dataset_v2_summary.json",
+        "exists": true,
+        "size_bytes": 2716
+      },
+      "pyg_node_mapping_v2": {
+        "path": "/workspace/tfg-gnn/data/gnn/fox_graph/pyg_v2/pyg_node_mapping_v2.json",
+        "exists": true,
+        "size_bytes": 9553108
+      },
+      "pyg_edge_mapping_v2": {
+        "path": "/workspace/tfg-gnn/data/gnn/fox_graph/pyg_v2/pyg_edge_mapping_v2.json",
+        "exists": true,
+        "size_bytes": 55951932
+      },
+      "pyg_feature_config_v2": {
+        "path": "/workspace/tfg-gnn/data/gnn/fox_graph/pyg_v2/pyg_feature_config_v2.json",
+        "exists": true,
+        "size_bytes": 5025
+      }
+    },
+    "validation": "PYG V2 DATASET OK"
+  },
+  "artifacts": {
+    "model": {
+      "path": "/workspace/tfg-gnn/models/fox_pyg_gnn_v2/model.pt",
+      "exists": true,
+      "size_bytes": 165825
+    },
+    "training_config": {
+      "path": "/workspace/tfg-gnn/models/fox_pyg_gnn_v2/training_config.json",
+      "exists": true,
+      "size_bytes": 1452
+    },
+    "training_metrics": {
+      "path": "/workspace/tfg-gnn/models/fox_pyg_gnn_v2/training_metrics.json",
+      "exists": true,
+      "size_bytes": 4694
+    },
+    "anomaly_threshold": {
+      "path": "/workspace/tfg-gnn/models/fox_pyg_gnn_v2/anomaly_threshold.json",
+      "exists": true,
+      "size_bytes": 449
+    },
+    "feature_config": {
+      "path": "/workspace/tfg-gnn/models/fox_pyg_gnn_v2/feature_config.json",
+      "exists": true,
+      "size_bytes": 5025
+    },
+    "training_summary": {
+      "path": "/workspace/tfg-gnn/models/fox_pyg_gnn_v2/training_summary.json",
+      "exists": true,
+      "size_bytes": 5683
+    }
+  },
+  "elapsedSeconds": 35.097,
+  "validation": "PYG GNN V2 TRAINING OK"
+}

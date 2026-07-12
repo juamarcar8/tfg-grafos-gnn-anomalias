@@ -1,0 +1,327 @@
+{
+  "name": "09 - Generar informe automático de análisis",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Workflow 09 - Generar informe automático de análisis\n\nGenera un informe Markdown/HTML reutilizable desde el grafo actualmente cargado en Neo4j.\n\nNo reentrena el modelo, no preprocesa CSVs y no resetea Neo4j.",
+        "height": 288,
+        "width": 512
+      },
+      "id": "7c93901c-e6e8-4cab-92d6-0cd9ffddf291",
+      "name": "Objetivo del Workflow 09",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Artefactos generados\n\n- report.md\n- report.html\n- report_interactive.html\n- report_summary.json\n- report_data.json\n- tables/*.csv\n- figures/*.svg\n- interactive_graphs/*.json\n- figures/README.md\n\nEl HTML estático enlaza el visor interactivo offline. El visor usa los VizGraph/VizNode existentes con SVG/JS vanilla, sin CDN ni secretos.",
+        "height": 336,
+        "width": 560
+      },
+      "id": "d4757655-556a-48ed-a13c-703140a8efbc",
+      "name": "Artefactos Workflow 09",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Validación\n\nEl workflow termina correctamente si:\n\n- status = ok\n- validation = ANALYSIS REPORT OK\n- reportMarkdown, reportHtml, informeHtml y reportInteractiveHtml están informados\n- informeHtmlGenerated = true\n- informeInteractiveViewer = true\n- informeNeo4jLiveQueryPanel = true\n- timelineUsesAnomalyFlows = true\n- datasetAuthorLabelsHiddenInInforme = true\n- confirmedCommunicationGraphs >= 5\n- confirmedCommunicationSourceIps > 0\n- confirmedCommunicationEdges > 0\n- tablesGenerated >= 5\n- figuresGenerated >= 1\n- si visualGraphs > 0, visualGraphFiguresGenerated >= 1 e interactiveGraphsGenerated >= 1\n- htmlEmbedsFigures = true\n- markdownLinksFigures = true\n- interactiveReportGenerated = true\n- observedIps, protectedEnterpriseAssets, knownScenarioAssets, candidateEnterpriseServices y scannedPortEndpoints son numéricos\n\nNo trata IPs observadas como inventario propio ni endpoints observados como servicios reales sin clasificar.\n\nTambién valida que el informe compare el baseline EdgeAutoencoder con `pyg_gnn_v1` y `pyg_gnn_v2` y marque uso real de PyTorch Geometric/message passing y edge_attr en v2.",
+        "height": 336,
+        "width": 512
+      },
+      "id": "2612ef9d-b676-40e6-bd43-f3d73cba725f",
+      "name": "Validaciones Workflow 09",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "df60d43a-f263-4d5d-aa91-c742c1748475",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ============================================================\n// CONFIGURACIÓN DEL WORKFLOW 09\n// ============================================================\n\nreturn [\n  {\n    json: {\n      workflowName: \"09 - Generar informe automático de análisis\",\n      api: {\n        healthUrl: \"http://TFG-gnn:8000/health\",\n        reportUrl: \"http://TFG-gnn:8000/reports/generate-analysis-report\"\n      },\n      request: {\n        top_n: 25,\n        include_html: true,\n        include_markdown: true,\n        include_tables: true,\n        include_visual_graphs: true,\n        include_internal_communication_maps: true,\n        include_scenario_communication_maps: true\n      },\n      expected: {\n        validation: \"ANALYSIS REPORT OK\",\n        activeModelType: \"pyg_gnn_v2\",\n        modelComparisonAvailable: true,\n        usesPytorchGeometric: true,\n        usesMessagePassing: true,\n        usesEdgeAttrInMessagePassing: true,\n        minTablesGenerated: 5,\n        minFiguresGenerated: 1,\n        internalCommunicationMapsGenerated: 6,\n        internalEmployeeDeviceCount: 5,\n        scenarioCommunicationMapsGenerated: 6,\n        knownScenarioIpsCount: 32\n      }\n    }\n  }\n];"
+      },
+      "id": "4a84f750-ce97-4a0d-9a5e-18b071c9c7fe",
+      "name": "Configuración del Workflow 09",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1696,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"Configuración del Workflow 09\"].json.api.healthUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "23c1186a-0425-4014-8cb3-d557a79a16af",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1456,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb01bb74-fded-4441-b2d2-2086d9371906",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "76785264-7179-43a4-82ed-305658953eb7",
+      "name": "¿API disponible?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1216,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 09\"].json.api.reportUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($node[\"Configuración del Workflow 09\"].json.request) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        }
+      },
+      "id": "31c7b40d-6c10-467b-8e85-eed3311a24b9",
+      "name": "Generar informe automático de análisis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -960,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b2164ae8-f991-48cb-8080-ce9566c8a870",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "8a2ca6b8-27c4-44e9-bf6d-042a88013f06",
+              "leftValue": "={{ $json.validation }}",
+              "rightValue": "ANALYSIS REPORT OK",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "42cf746d-ffdb-48fe-a066-dd9837d2ec2d",
+      "name": "¿Informe generado correctamente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ============================================================\n// VALIDAR ARTEFACTOS DEL INFORME\n// ============================================================\n\nconst expected = $node[\"Configuración del Workflow 09\"].json.expected;\nconst response = $json;\n\nfunction assertTruthy(name, value) {\n  if (value === undefined || value === null || value === \"\") throw new Error(`${name} no informado.`);\n}\nfunction assertNumber(name) {\n  if (typeof response[name] !== \"number\") throw new Error(`${name} debe ser numérico. Valor=${response[name]}`);\n}\nfunction assertEqual(name, actual, expectedValue) {\n  if (actual !== expectedValue) throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`);\n}\n\nif (response.status !== \"ok\") throw new Error(`El endpoint no terminó con status ok. status=${response.status}`);\nassertEqual(\"validation\", response.validation, expected.validation);\nassertEqual(\"activeModelType\", response.activeModelType, expected.activeModelType);\nassertEqual(\"modelComparisonAvailable\", response.modelComparisonAvailable, expected.modelComparisonAvailable);\nassertEqual(\"usesPytorchGeometric\", response.usesPytorchGeometric, expected.usesPytorchGeometric);\nassertEqual(\"usesMessagePassing\", response.usesMessagePassing, expected.usesMessagePassing);\nassertEqual(\"usesEdgeAttrInMessagePassing\", response.usesEdgeAttrInMessagePassing, expected.usesEdgeAttrInMessagePassing);\nassertEqual(\"internalCommunicationMapsGenerated\", response.internalCommunicationMapsGenerated, expected.internalCommunicationMapsGenerated);\nassertEqual(\"internalEmployeeDeviceCount\", response.internalEmployeeDeviceCount, expected.internalEmployeeDeviceCount);\nassertEqual(\"scenarioCommunicationMapsGenerated\", response.scenarioCommunicationMapsGenerated, expected.scenarioCommunicationMapsGenerated);\nassertEqual(\"knownScenarioIpsCount\", response.knownScenarioIpsCount, expected.knownScenarioIpsCount);\nif (response.scenarioMapsOnlyKnownScenarioIps !== true) throw new Error(`scenarioMapsOnlyKnownScenarioIps debe ser true. Valor=${response.scenarioMapsOnlyKnownScenarioIps}`);\nif (response.scenarioMapsNoMassExternalIps !== true) throw new Error(`scenarioMapsNoMassExternalIps debe ser true. Valor=${response.scenarioMapsNoMassExternalIps}`);\nif (response.scenarioMapsDeviceToServiceOnly !== true) throw new Error(`scenarioMapsDeviceToServiceOnly debe ser true. Valor=${response.scenarioMapsDeviceToServiceOnly}`);\nif (response.noExternalDevicesInInternalMaps !== true) throw new Error(`noExternalDevicesInInternalMaps debe ser true. Valor=${response.noExternalDevicesInInternalMaps}`);\nif (response.noExternalServicesInInternalMaps !== true) throw new Error(`noExternalServicesInInternalMaps debe ser true. Valor=${response.noExternalServicesInInternalMaps}`);\nif (response.onlyDeviceToServiceRelationships !== true) throw new Error(`onlyDeviceToServiceRelationships debe ser true. Valor=${response.onlyDeviceToServiceRelationships}`);\nassertTruthy(\"baselineMetrics\", response.baselineMetrics);\nassertTruthy(\"pygGnnV1Metrics\", response.pygGnnV1Metrics);\nassertTruthy(\"pygGnnV2Metrics\", response.pygGnnV2Metrics);\nassertTruthy(\"bestModelByF1\", response.bestModelByF1);\nassertTruthy(\"bestModelByRecall\", response.bestModelByRecall);\nassertTruthy(\"bestModelByPrecision\", response.bestModelByPrecision);\nif ((response.tablesGenerated ?? 0) < expected.minTablesGenerated) throw new Error(`tablesGenerated insuficiente. Esperado >= ${expected.minTablesGenerated}, obtenido=${response.tablesGenerated}`);\nif ((response.figuresGenerated ?? 0) < expected.minFiguresGenerated) throw new Error(`figuresGenerated insuficiente. Esperado >= ${expected.minFiguresGenerated}, obtenido=${response.figuresGenerated}`);\nif ((response.visualGraphs ?? 0) > 0 && (response.visualGraphFiguresGenerated ?? 0) < 1) throw new Error(`Hay visualGraphs=${response.visualGraphs}, pero visualGraphFiguresGenerated=${response.visualGraphFiguresGenerated}`);\nif ((response.internalCommunicationMapsGenerated ?? 0) > 0 && (response.internalCommunicationMapFiguresGenerated ?? 0) < 6) throw new Error(`internalCommunicationMapFiguresGenerated insuficiente. Obtenido=${response.internalCommunicationMapFiguresGenerated}`);\nif ((response.internalCommunicationMapsGenerated ?? 0) > 0 && (response.internalCommunicationInteractiveGraphsGenerated ?? 0) < 6) throw new Error(`internalCommunicationInteractiveGraphsGenerated insuficiente. Obtenido=${response.internalCommunicationInteractiveGraphsGenerated}`);\nif ((response.scenarioCommunicationMapsGenerated ?? 0) > 0 && (response.scenarioCommunicationMapFiguresGenerated ?? 0) < 6) throw new Error(`scenarioCommunicationMapFiguresGenerated insuficiente. Obtenido=${response.scenarioCommunicationMapFiguresGenerated}`);\nif ((response.scenarioCommunicationMapsGenerated ?? 0) > 0 && (response.scenarioCommunicationInteractiveGraphsGenerated ?? 0) < 6) throw new Error(`scenarioCommunicationInteractiveGraphsGenerated insuficiente. Obtenido=${response.scenarioCommunicationInteractiveGraphsGenerated}`);\nif ((response.visualGraphs ?? 0) > 0 && (response.interactiveGraphsGenerated ?? 0) < 1) throw new Error(`Hay visualGraphs=${response.visualGraphs}, pero interactiveGraphsGenerated=${response.interactiveGraphsGenerated}`);\nif (response.htmlEmbedsFigures !== true) throw new Error(`htmlEmbedsFigures debe ser true. Valor=${response.htmlEmbedsFigures}`);\nif (response.markdownLinksFigures !== true) throw new Error(`markdownLinksFigures debe ser true. Valor=${response.markdownLinksFigures}`);\nif (response.interactiveReportGenerated !== true) throw new Error(`interactiveReportGenerated debe ser true. Valor=${response.interactiveReportGenerated}`);\nif (response.informeHtmlGenerated !== true) throw new Error(`informeHtmlGenerated debe ser true. Valor=${response.informeHtmlGenerated}`);\nif (response.informeInteractiveViewer !== true) throw new Error(`informeInteractiveViewer debe ser true. Valor=${response.informeInteractiveViewer}`);\nif (response.informeNeo4jLiveQueryPanel !== true) throw new Error(`informeNeo4jLiveQueryPanel debe ser true. Valor=${response.informeNeo4jLiveQueryPanel}`);\nif (response.timelineUsesAnomalyFlows !== true) throw new Error(`timelineUsesAnomalyFlows debe ser true. Valor=${response.timelineUsesAnomalyFlows}`);\nif (response.datasetAuthorLabelsHiddenInInforme !== true) throw new Error(`datasetAuthorLabelsHiddenInInforme debe ser true. Valor=${response.datasetAuthorLabelsHiddenInInforme}`);\nif ((response.confirmedCommunicationGraphs ?? 0) < 5) throw new Error(`confirmedCommunicationGraphs insuficiente. Obtenido=${response.confirmedCommunicationGraphs}`);\nif ((response.confirmedCommunicationSourceIps ?? 0) <= 0) throw new Error(`confirmedCommunicationSourceIps debe ser > 0. Obtenido=${response.confirmedCommunicationSourceIps}`);\nif ((response.confirmedCommunicationEdges ?? 0) <= 0) throw new Error(`confirmedCommunicationEdges debe ser > 0. Obtenido=${response.confirmedCommunicationEdges}`);\nfor (const field of [\"outputDir\", \"reportMarkdown\", \"reportHtml\", \"informeHtml\", \"reportInteractiveHtml\", \"summaryJson\", \"dataJson\"]) assertTruthy(field, response[field]);\nfor (const field of [\"observedIps\", \"protectedEnterpriseAssets\", \"knownScenarioAssets\", \"externalObservedEndpoints\", \"specialEndpoints\", \"unknownObservedEndpoints\", \"observedServiceEndpoints\", \"enterpriseServiceEndpointsObserved\", \"candidateEnterpriseServices\", \"scannedPortEndpoints\", \"externalServiceEndpoints\", \"specialServiceEndpoints\", \"scoredRelationships\", \"anomalyRelationships\", \"anomalyWindows\", \"suspiciousIps\", \"affectedServices\", \"visualGraphs\", \"figuresGenerated\", \"generalFiguresGenerated\", \"visualGraphFiguresGenerated\", \"internalCommunicationMapFiguresGenerated\", \"scenarioCommunicationMapFiguresGenerated\", \"interactiveGraphsGenerated\", \"internalCommunicationInteractiveGraphsGenerated\", \"scenarioCommunicationInteractiveGraphsGenerated\", \"baselineScoredRelationships\", \"pygV1ScoredRelationships\", \"pygV2ScoredRelationships\", \"internalCommunicationMapsGenerated\", \"internalEmployeeDeviceCount\", \"internalAttackerDeviceCount\", \"scenarioCommunicationMapsGenerated\", \"knownScenarioIpsCount\", \"confirmedCommunicationEdges\", \"confirmedCommunicationSourceIps\", \"confirmedCommunicationGraphs\", \"confirmedCommunicationAnomalyEdges\"]) assertNumber(field);\n\nreturn [{ json: {\n  status: \"ok\",\n  message: response.message,\n  outputDir: response.outputDir,\n  reportMarkdown: response.reportMarkdown,\n  reportHtml: response.reportHtml,\n  informeHtml: response.informeHtml,\n  informeHtmlGenerated: response.informeHtmlGenerated,\n  informeInteractiveViewer: response.informeInteractiveViewer,\n  informeNeo4jLiveQueryPanel: response.informeNeo4jLiveQueryPanel,\n  timelineUsesAnomalyFlows: response.timelineUsesAnomalyFlows,\n  datasetAuthorLabelsHiddenInInforme: response.datasetAuthorLabelsHiddenInInforme,\n  reportInteractiveHtml: response.reportInteractiveHtml,\n  summaryJson: response.summaryJson,\n  dataJson: response.dataJson,\n  tablesGenerated: response.tablesGenerated,\n  figuresGenerated: response.figuresGenerated,\n  generalFiguresGenerated: response.generalFiguresGenerated,\n  visualGraphFiguresGenerated: response.visualGraphFiguresGenerated,\n  internalCommunicationMapFiguresGenerated: response.internalCommunicationMapFiguresGenerated,\n  scenarioCommunicationMapFiguresGenerated: response.scenarioCommunicationMapFiguresGenerated,\n  interactiveGraphsGenerated: response.interactiveGraphsGenerated,\n  internalCommunicationInteractiveGraphsGenerated: response.internalCommunicationInteractiveGraphsGenerated,\n  scenarioCommunicationInteractiveGraphsGenerated: response.scenarioCommunicationInteractiveGraphsGenerated,\n  interactiveReportGenerated: response.interactiveReportGenerated,\n  htmlEmbedsFigures: response.htmlEmbedsFigures,\n  markdownLinksFigures: response.markdownLinksFigures,\n  figurePaths: response.figurePaths ?? [],\n  visualGraphFigurePaths: response.visualGraphFigurePaths ?? [],\n  internalCommunicationMapFigurePaths: response.internalCommunicationMapFigurePaths ?? [],\n  scenarioCommunicationMapFigurePaths: response.scenarioCommunicationMapFigurePaths ?? [],\n  interactiveGraphPaths: response.interactiveGraphPaths ?? [],\n  confirmedCommunicationEdges: response.confirmedCommunicationEdges,\n  confirmedCommunicationSourceIps: response.confirmedCommunicationSourceIps,\n  confirmedCommunicationGraphs: response.confirmedCommunicationGraphs,\n  confirmedCommunicationAnomalyEdges: response.confirmedCommunicationAnomalyEdges,\n  confirmedCommunicationSubnetGroups: response.confirmedCommunicationSubnetGroups ?? [],\n  internalCommunicationMapsGenerated: response.internalCommunicationMapsGenerated,\n  internalEmployeeDeviceCount: response.internalEmployeeDeviceCount,\n  internalAttackerDeviceCount: response.internalAttackerDeviceCount,\n  noExternalDevicesInInternalMaps: response.noExternalDevicesInInternalMaps,\n  noExternalServicesInInternalMaps: response.noExternalServicesInInternalMaps,\n  onlyDeviceToServiceRelationships: response.onlyDeviceToServiceRelationships,\n  scenarioCommunicationMapsGenerated: response.scenarioCommunicationMapsGenerated,\n  knownScenarioIpsCount: response.knownScenarioIpsCount,\n  attackerIp: response.attackerIp,\n  attackerIncludedInScenarioMaps: response.attackerIncludedInScenarioMaps,\n  scenarioMapsOnlyKnownScenarioIps: response.scenarioMapsOnlyKnownScenarioIps,\n  scenarioMapsNoMassExternalIps: response.scenarioMapsNoMassExternalIps,\n  scenarioMapsDeviceToServiceOnly: response.scenarioMapsDeviceToServiceOnly,\n  bestScenarioAttackMap: response.bestScenarioAttackMap,\n  scenarioAttackerTopRelationships: response.scenarioAttackerTopRelationships,\n  observedIps: response.observedIps,\n  protectedEnterpriseAssets: response.protectedEnterpriseAssets,\n  knownScenarioAssets: response.knownScenarioAssets,\n  externalObservedEndpoints: response.externalObservedEndpoints,\n  specialEndpoints: response.specialEndpoints,\n  unknownObservedEndpoints: response.unknownObservedEndpoints,\n  observedServiceEndpoints: response.observedServiceEndpoints,\n  enterpriseServiceEndpointsObserved: response.enterpriseServiceEndpointsObserved,\n  candidateEnterpriseServices: response.candidateEnterpriseServices,\n  scannedPortEndpoints: response.scannedPortEndpoints,\n  externalServiceEndpoints: response.externalServiceEndpoints,\n  specialServiceEndpoints: response.specialServiceEndpoints,\n  scoredRelationships: response.scoredRelationships,\n  anomalyRelationships: response.anomalyRelationships,\n  anomalyWindows: response.anomalyWindows,\n  suspiciousIps: response.suspiciousIps,\n  affectedServices: response.affectedServices,\n  visualGraphs: response.visualGraphs,\n  activeModelType: response.activeModelType,\n  baselineScoredRelationships: response.baselineScoredRelationships,\n  pygV1ScoredRelationships: response.pygV1ScoredRelationships,\n  pygV2ScoredRelationships: response.pygV2ScoredRelationships,\n  baselineMetrics: response.baselineMetrics,\n  pygGnnV1Metrics: response.pygGnnV1Metrics,\n  pygGnnV2Metrics: response.pygGnnV2Metrics,\n  bestModelByF1: response.bestModelByF1,\n  bestModelByRecall: response.bestModelByRecall,\n  bestModelByPrecision: response.bestModelByPrecision,\n  modelComparisonAvailable: response.modelComparisonAvailable,\n  usesPytorchGeometric: response.usesPytorchGeometric,\n  usesMessagePassing: response.usesMessagePassing,\n  usesEdgeAttrInMessagePassing: response.usesEdgeAttrInMessagePassing,\n  validation: response.validation\n}}];"
+      },
+      "id": "9179c91b-bb98-4bdf-88cd-36dbf8ff41f9",
+      "name": "Validar artefactos del informe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ============================================================\n// RESUMEN FINAL DEL WORKFLOW 09\n// ============================================================\n\nreturn [{ json: {\n  status: $json.status,\n  message: \"Workflow 09 completado correctamente. Informe automático de análisis generado con mapas internos y scenario agregados.\",\n  outputDir: $json.outputDir,\n  reportMarkdown: $json.reportMarkdown,\n  reportHtml: $json.reportHtml,\n  informeHtml: $json.informeHtml,\n  informeHtmlGenerated: $json.informeHtmlGenerated,\n  informeInteractiveViewer: $json.informeInteractiveViewer,\n  informeNeo4jLiveQueryPanel: $json.informeNeo4jLiveQueryPanel,\n  timelineUsesAnomalyFlows: $json.timelineUsesAnomalyFlows,\n  datasetAuthorLabelsHiddenInInforme: $json.datasetAuthorLabelsHiddenInInforme,\n  reportInteractiveHtml: $json.reportInteractiveHtml,\n  summaryJson: $json.summaryJson,\n  dataJson: $json.dataJson,\n  tablesGenerated: $json.tablesGenerated,\n  figuresGenerated: $json.figuresGenerated,\n  generalFiguresGenerated: $json.generalFiguresGenerated,\n  visualGraphFiguresGenerated: $json.visualGraphFiguresGenerated,\n  internalCommunicationMapFiguresGenerated: $json.internalCommunicationMapFiguresGenerated,\n  scenarioCommunicationMapFiguresGenerated: $json.scenarioCommunicationMapFiguresGenerated,\n  interactiveGraphsGenerated: $json.interactiveGraphsGenerated,\n  internalCommunicationInteractiveGraphsGenerated: $json.internalCommunicationInteractiveGraphsGenerated,\n  scenarioCommunicationInteractiveGraphsGenerated: $json.scenarioCommunicationInteractiveGraphsGenerated,\n  interactiveReportGenerated: $json.interactiveReportGenerated,\n  htmlEmbedsFigures: $json.htmlEmbedsFigures,\n  markdownLinksFigures: $json.markdownLinksFigures,\n  figurePaths: $json.figurePaths,\n  visualGraphFigurePaths: $json.visualGraphFigurePaths,\n  internalCommunicationMapFigurePaths: $json.internalCommunicationMapFigurePaths,\n  scenarioCommunicationMapFigurePaths: $json.scenarioCommunicationMapFigurePaths,\n  interactiveGraphPaths: $json.interactiveGraphPaths,\n  confirmedCommunicationEdges: $json.confirmedCommunicationEdges,\n  confirmedCommunicationSourceIps: $json.confirmedCommunicationSourceIps,\n  confirmedCommunicationGraphs: $json.confirmedCommunicationGraphs,\n  confirmedCommunicationAnomalyEdges: $json.confirmedCommunicationAnomalyEdges,\n  confirmedCommunicationSubnetGroups: $json.confirmedCommunicationSubnetGroups,\n  internalCommunicationMapsGenerated: $json.internalCommunicationMapsGenerated,\n  internalEmployeeDeviceCount: $json.internalEmployeeDeviceCount,\n  internalAttackerDeviceCount: $json.internalAttackerDeviceCount,\n  noExternalDevicesInInternalMaps: $json.noExternalDevicesInInternalMaps,\n  noExternalServicesInInternalMaps: $json.noExternalServicesInInternalMaps,\n  onlyDeviceToServiceRelationships: $json.onlyDeviceToServiceRelationships,\n  scenarioCommunicationMapsGenerated: $json.scenarioCommunicationMapsGenerated,\n  knownScenarioIpsCount: $json.knownScenarioIpsCount,\n  attackerIp: $json.attackerIp,\n  attackerIncludedInScenarioMaps: $json.attackerIncludedInScenarioMaps,\n  scenarioMapsOnlyKnownScenarioIps: $json.scenarioMapsOnlyKnownScenarioIps,\n  scenarioMapsNoMassExternalIps: $json.scenarioMapsNoMassExternalIps,\n  scenarioMapsDeviceToServiceOnly: $json.scenarioMapsDeviceToServiceOnly,\n  bestScenarioAttackMap: $json.bestScenarioAttackMap,\n  scenarioAttackerTopRelationships: $json.scenarioAttackerTopRelationships,\n  observedIps: $json.observedIps,\n  protectedEnterpriseAssets: $json.protectedEnterpriseAssets,\n  knownScenarioAssets: $json.knownScenarioAssets,\n  externalObservedEndpoints: $json.externalObservedEndpoints,\n  specialEndpoints: $json.specialEndpoints,\n  unknownObservedEndpoints: $json.unknownObservedEndpoints,\n  observedServiceEndpoints: $json.observedServiceEndpoints,\n  enterpriseServiceEndpointsObserved: $json.enterpriseServiceEndpointsObserved,\n  candidateEnterpriseServices: $json.candidateEnterpriseServices,\n  scannedPortEndpoints: $json.scannedPortEndpoints,\n  externalServiceEndpoints: $json.externalServiceEndpoints,\n  specialServiceEndpoints: $json.specialServiceEndpoints,\n  scoredRelationships: $json.scoredRelationships,\n  anomalyRelationships: $json.anomalyRelationships,\n  anomalyWindows: $json.anomalyWindows,\n  visualGraphs: $json.visualGraphs,\n  activeModelType: $json.activeModelType,\n  baselineScoredRelationships: $json.baselineScoredRelationships,\n  pygV1ScoredRelationships: $json.pygV1ScoredRelationships,\n  pygV2ScoredRelationships: $json.pygV2ScoredRelationships,\n  baselineMetrics: $json.baselineMetrics,\n  pygGnnV1Metrics: $json.pygGnnV1Metrics,\n  pygGnnV2Metrics: $json.pygGnnV2Metrics,\n  bestModelByF1: $json.bestModelByF1,\n  bestModelByRecall: $json.bestModelByRecall,\n  bestModelByPrecision: $json.bestModelByPrecision,\n  modelComparisonAvailable: $json.modelComparisonAvailable,\n  usesPytorchGeometric: $json.usesPytorchGeometric,\n  usesMessagePassing: $json.usesMessagePassing,\n  usesEdgeAttrInMessagePassing: $json.usesEdgeAttrInMessagePassing,\n  validation: \"ANALYSIS REPORT OK\"\n}}];"
+      },
+      "id": "b9bfebcd-d1a1-41db-a712-f90d15f65657",
+      "name": "Resumen final del Workflow 09",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        128
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Configuración del Workflow 09",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración del Workflow 09": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "¿API disponible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿API disponible?": {
+      "main": [
+        [
+          {
+            "node": "Generar informe automático de análisis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar informe automático de análisis": {
+      "main": [
+        [
+          {
+            "node": "¿Informe generado correctamente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Informe generado correctamente?": {
+      "main": [
+        [
+          {
+            "node": "Validar artefactos del informe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar artefactos del informe": {
+      "main": [
+        [
+          {
+            "node": "Resumen final del Workflow 09",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "versionId": "0ef78a9f-d32f-4db5-88ca-6a30cfcad91f",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "workflow09LocalExport",
+  "tags": []
+}

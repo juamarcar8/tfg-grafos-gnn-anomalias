@@ -1,0 +1,24 @@
+{
+  "modelType": "pyg_gnn_v2_netflow",
+  "architecture": "edge_aware_graph_autoencoder_netflow",
+  "convType": "GINEConv",
+  "hidden_dim": 64,
+  "embedding_dim": 32,
+  "decoder_hidden_dim": 96,
+  "dropout": 0.15,
+  "learning_rate": 0.001,
+  "epochs": 50,
+  "patience": 8,
+  "threshold_method": "train_percentile",
+  "threshold_percentile": 99.0,
+  "trainPeriodStart": "2022-01-15T00:00:00",
+  "trainPeriodEnd": "2022-01-16T23:59:59",
+  "excludedIpsFromTrain": [
+    "192.168.130.77"
+  ],
+  "usesPytorchGeometric": true,
+  "usesMessagePassing": true,
+  "usesEdgeIndex": true,
+  "usesEdgeAttr": true,
+  "usesEdgeAttrInMessagePassing": true
+}

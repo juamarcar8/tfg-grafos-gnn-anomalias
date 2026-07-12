@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "Si utiliza este software, cite el Trabajo Fin de Grado y este repositorio."
+title: "Análisis de tráfico de red mediante grafos y redes neuronales para la detección de anomalías"
+type: software
+authors:
+  - family-names: "Martínez Carrasco"
+    given-names: "Juan"

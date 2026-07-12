@@ -1,0 +1,350 @@
+{
+  "name": "01 - Importar ventanas temporales a Neo4j",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Workflow 01 - Importar ventanas temporales a Neo4j\n\nEste workflow importa el dataset normalizado generado por el Workflow 00.\n\nEntrada principal:\n\n- data/processed/fox/tstat_etiquetado.csv\n\nSalida en Neo4j:\n\n- Device\n- Service\n- TimeWindow\n- CONSUMES\n- OFFERS\n- OBSERVED_IN_WINDOW\n\nn8n actúa como orquestador. El procesamiento pesado se ejecuta dentro del contenedor TFG-gnn.\n\nLa importación propaga scope a Device y Service. No se usan estas columnas como features del modelo.",
+        "height": 416,
+        "width": 560
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -160
+      ],
+      "id": "7b5ad75a-9cc3-4c72-b75a-39494a0dbb23",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Comunicación n8n → TFG-gnn\n\nn8n llama a la API interna:\n\nhttp://TFG-gnn:8000\n\nEl endpoint usado en este workflow es:\n\nPOST /neo4j/import-time-windows?reset=true\n\nEse endpoint ejecuta:\n\nscripts/legacy/neo4j/import_time_windows_to_neo4j.py",
+        "height": 288,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        496
+      ],
+      "id": "f3e73ac3-ecff-48e4-8911-8a149743469c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Modelo de grafo importado\n\nEl script crea:\n\n(:Device)\n(:Service)\n(:TimeWindow)\n\nY relaciones:\n\n(:Device)-[:CONSUMES]->(:Service)\n(:Device)-[:OFFERS]->(:Service)\n(:Device)-[:OBSERVED_IN_WINDOW]->(:Service)\n\nLa relación OBSERVED_IN_WINDOW representa actividad agregada por ventana temporal.",
+        "height": 304,
+        "width": 608
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -112
+      ],
+      "id": "15eb5f08-1f49-4fd2-a240-1d32aefc9ec0",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# Criterios de éxito\n\nEl workflow solo se considera correcto si Neo4j contiene:\n\n- TimeWindow = 6864\n- OBSERVED_IN_WINDOW = 101093\n- CONSUMES = 31606\n- Service = 29483\n- OFFERS = 29483\n- Device > 0\n\nAdemás, la API debe devolver status = ok.",
+        "height": 272,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        -128
+      ],
+      "id": "90b21601-5372-49eb-9913-e1fa3da9bb3a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        320
+      ],
+      "id": "e0c48630-9bf8-47bb-880d-6f5a18ae42f2",
+      "name": "Inicio manual",
+      "notes": "Lanza manualmente la importación del dataset normalizado a Neo4j."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// CONFIGURACIÓN DEL WORKFLOW 01\n// ============================================================\n// Este nodo centraliza la configuración del workflow.\n//\n// Workflow 01:\n// - Comprueba que la API de TFG-gnn está viva.\n// - Lanza el script Python que importa tstat_etiquetado.csv a Neo4j.\n// - Valida que Neo4j contiene los nodos y relaciones esperados.\n//\n// Si en el futuro cambian los conteos esperados o las URLs internas,\n// se modifican aquí.\n// ============================================================\n\nreturn [\n  {\n    json: {\n      workflowName: \"01 - Importar ventanas temporales a Neo4j\",\n\n      // resetDatabase = true borra la base Neo4j antes de importar.\n      // Para el prototipo reproducible nos interesa dejarlo en true.\n      resetDatabase: true,\n\n      api: {\n        healthUrl: \"http://TFG-gnn:8000/health\",\n        importUrl: \"http://TFG-gnn:8000/neo4j/import-time-windows\"\n      },\n\n      neo4j: {\n        validationUrl: \"http://TFG-neo4j:7474/db/neo4j/tx/commit\"\n      },\n\n      expected: {\n        sourceRows: 351908,\n        timeWindows: 6864,\n        observedInWindow: 101093,\n        globalConsumes: 31606,\n        services: 29483,\n        offers: 29483,\n        minDevices: 1\n      }\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        320
+      ],
+      "id": "6ee626db-de48-4ecd-ae4d-fd3daf4e016d",
+      "name": "Configuración del Workflow 01",
+      "notes": "Define URLs internas, modo reset y conteos esperados tras la importación en Neo4j."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2bf76484-e80c-4ba3-a4a2-212a67bd0e7e",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        320
+      ],
+      "id": "e6294ced-6eb9-4eb0-8774-990adddfb4f2",
+      "name": "¿API disponible?",
+      "notes": "Solo continúa si TFG-gnn responde con status ok."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 01\"].json.api.importUrl + \"?reset=\" + $node[\"Configuración del Workflow 01\"].json.resetDatabase }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        704,
+        224
+      ],
+      "id": "dfb87ce9-5de3-4217-9416-20bfd232c3be",
+      "name": "Ejecutar importación a Neo4j",
+      "notes": "Llama al endpoint legacy de TFG-gnn que ejecuta import_time_windows_to_neo4j.py y carga el grafo temporal en Neo4j."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5431d92b-4d03-4471-bd2e-684581a715cb",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        912,
+        224
+      ],
+      "id": "6ebaeea3-45b4-4e17-b92f-192cec875f78",
+      "name": "¿Importación correcta?",
+      "notes": "Solo continúa si la API confirma que el script de importación terminó correctamente."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 01\"].json.neo4j.validationUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statements\": [\n    {\n      \"statement\": \"MATCH (d:Device) WITH count(d) AS devices MATCH (s:Service) WITH devices, count(s) AS services MATCH (w:TimeWindow) WITH devices, services, count(w) AS windows MATCH ()-[c:CONSUMES]->() WITH devices, services, windows, count(c) AS consumes MATCH ()-[o:OFFERS]->() WITH devices, services, windows, consumes, count(o) AS offers MATCH ()-[r:OBSERVED_IN_WINDOW]->() RETURN devices, services, windows, consumes, offers, count(r) AS observedInWindow\"\n    }\n  ]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1184,
+        176
+      ],
+      "id": "b9a7fe0c-af8c-495c-af08-118cffc119e4",
+      "name": "Validar conteos en Neo4j",
+      "notes": "Consulta Neo4j después de la importación para verificar que los conteos coinciden con lo esperado."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// VALIDACIÓN FINAL DE LA IMPORTACIÓN EN NEO4J\n// ============================================================\n// Este nodo cruza tres fuentes:\n//\n// 1. La configuración del workflow.\n// 2. El resumen devuelto por el script Python de importación.\n// 3. Los conteos consultados directamente a Neo4j.\n//\n// Si algo no coincide, lanzamos un error para que el workflow\n// no se marque como correcto.\n// ============================================================\n\nconst expected = $node[\"Configuración del Workflow 01\"].json.expected;\nconst importResult = $node[\"Ejecutar importación a Neo4j\"].json;\nconst neo4jResponse = $json;\n\n// Neo4j puede devolver HTTP 200 aunque haya errores internos.\n// Por eso comprobamos explícitamente errors[].\nconst errors = neo4jResponse.errors ?? [];\n\nif (errors.length > 0) {\n  throw new Error(`Neo4j devolvió errores: ${JSON.stringify(errors, null, 2)}`);\n}\n\nconst result = neo4jResponse.results?.[0];\n\nif (!result) {\n  throw new Error(\"Neo4j no devolvió results[0].\");\n}\n\nconst row = result.data?.[0]?.row;\n\nif (!row) {\n  throw new Error(\"Neo4j no devolvió data[0].row.\");\n}\n\nconst [\n  devices,\n  services,\n  windows,\n  consumes,\n  offers,\n  observedInWindow,\n] = row;\n\nfunction assertEqual(name, actual, expectedValue) {\n  if (actual !== expectedValue) {\n    throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`);\n  }\n}\n\nif (importResult.status !== \"ok\") {\n  throw new Error(`La importación no terminó con status ok. status=${importResult.status}`);\n}\n\nassertEqual(\"source_rows\", importResult.source_rows, expected.sourceRows);\nassertEqual(\"time_windows_prepared\", importResult.time_windows_prepared, expected.timeWindows);\nassertEqual(\"observed_relationships_prepared\", importResult.observed_relationships_prepared, expected.observedInWindow);\nassertEqual(\"global_consumes_prepared\", importResult.global_consumes_prepared, expected.globalConsumes);\n\nassertEqual(\"TimeWindow\", windows, expected.timeWindows);\nassertEqual(\"OBSERVED_IN_WINDOW\", observedInWindow, expected.observedInWindow);\nassertEqual(\"CONSUMES\", consumes, expected.globalConsumes);\nassertEqual(\"Service\", services, expected.services);\nassertEqual(\"OFFERS\", offers, expected.offers);\n\nif (devices < expected.minDevices) {\n  throw new Error(`Device incorrecto. Mínimo=${expected.minDevices}, obtenido=${devices}`);\n}\n\nreturn [\n  {\n    json: {\n      status: \"ok\",\n      message: \"Workflow 01 completado correctamente. Dataset importado y validado en Neo4j.\",\n\n      resetDatabase: $node[\"Configuración del Workflow 01\"].json.resetDatabase,\n\n      sourceRows: importResult.source_rows,\n      timeWindowsPrepared: importResult.time_windows_prepared,\n      observedRelationshipsPrepared: importResult.observed_relationships_prepared,\n      globalConsumesPrepared: importResult.global_consumes_prepared,\n\n      devices,\n      services,\n      windows,\n      consumes,\n      offers,\n      observedInWindow,\n\n      elapsedSeconds: importResult.elapsed_seconds,\n      apiStatus: importResult.api_status,\n\n      validation: \"NEO4J IMPORT OK\"\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        176
+      ],
+      "id": "163829a1-b87b-4a27-b341-dfde4dfcba12",
+      "name": "Resumen final del Workflow 01",
+      "notes": "Comprueba que los conteos devueltos por Neo4j coinciden con el resumen del script de importación."
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"Configuración del Workflow 01\"].json.api.healthUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        320
+      ],
+      "id": "7de0ccdc-b180-4840-8999-4c8af4a4a503",
+      "name": "Comprobar API TFG-gnn",
+      "notes": "Comprueba que la API de TFG-gnn está disponible antes de lanzar la importación."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Configuración del Workflow 01",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración del Workflow 01": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿API disponible?": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar importación a Neo4j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar importación a Neo4j": {
+      "main": [
+        [
+          {
+            "node": "¿Importación correcta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Importación correcta?": {
+      "main": [
+        [
+          {
+            "node": "Validar conteos en Neo4j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar conteos en Neo4j": {
+      "main": [
+        [
+          {
+            "node": "Resumen final del Workflow 01",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "¿API disponible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3b9dd5db-2d97-4cc1-8651-df819b2b9bdf",
+  "meta": {
+    "instanceId": "11e2d05340018261198842b82d7837bb5b9a52c3dfc1ebf8a2b1c4b4065dce39"
+  },
+  "id": "nrIB5mRBcTNyzdTP",
+  "tags": []
+}

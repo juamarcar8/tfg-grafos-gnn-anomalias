@@ -1,0 +1,42 @@
+{
+  "method": "standard_score",
+  "fit_on": "/workspace/tfg-gnn/data/gnn/fox_graph/gnn_train_edges.csv",
+  "fitted_rows": 35776,
+  "feature_columns": [
+    "flows",
+    "totalBytes",
+    "totalPackets",
+    "avgBytesPerFlow",
+    "avgPacketsPerFlow",
+    "dstPort",
+    "protoCode",
+    "logFlows",
+    "logBytes",
+    "logPackets"
+  ],
+  "mean": {
+    "flows": 3.9682748317718506,
+    "totalBytes": 116556.296875,
+    "totalPackets": 171.8611297607422,
+    "avgBytesPerFlow": 74180.8046875,
+    "avgPacketsPerFlow": 100.46939849853516,
+    "dstPort": 550.8947143554688,
+    "protoCode": 11.48401165008545,
+    "logFlows": 1.2799489498138428,
+    "logBytes": 8.057487487792969,
+    "logPackets": 3.1237432956695557
+  },
+  "std": {
+    "flows": 6.65385103225708,
+    "totalBytes": 1864979.125,
+    "totalPackets": 2482.5546875,
+    "avgBytesPerFlow": 1807771.625,
+    "avgPacketsPerFlow": 2445.591552734375,
+    "dstPort": 1266.06787109375,
+    "protoCode": 5.499977111816406,
+    "logFlows": 0.688167154788971,
+    "logBytes": 2.5163252353668213,
+    "logPackets": 1.6218093633651733
+  },
+  "zero_std_columns": []
+}

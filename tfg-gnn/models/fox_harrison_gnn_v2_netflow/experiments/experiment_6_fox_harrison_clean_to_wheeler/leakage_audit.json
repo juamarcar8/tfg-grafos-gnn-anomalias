@@ -1,0 +1,9 @@
+{
+  "status": "ok",
+  "forbiddenColumnsDetected": [],
+  "forbiddenFeaturesDetected": [],
+  "validationCsvUsedOnlyForEvaluation": true,
+  "groundTruthUsedForTrainingCleaningOnly": true,
+  "wheelerUsedForTraining": false,
+  "result": "OK"
+}

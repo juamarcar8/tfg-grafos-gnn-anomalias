@@ -1,0 +1,201 @@
+{
+  "title": "Fold 3 - Top ventanas anómalas GNN",
+  "description": "Tabla generada desde neo4j_fold3_scores.csv; no son scores activos importados en Neo4j.",
+  "nodes": [],
+  "relationships": [],
+  "tables": {
+    "topAnomalousWindows": {
+      "columns": [
+        "fechaHora",
+        "windowId",
+        "anomalyCount",
+        "suspiciousDevices",
+        "affectedServices",
+        "maxScore",
+        "meanScore"
+      ],
+      "rows": [
+        {
+          "fechaHora": "2022-01-18 11:59:00",
+          "windowId": "fox_20220118_115900",
+          "anomalyCount": 9686,
+          "suspiciousDevices": 3,
+          "affectedServices": 9686,
+          "maxScore": 5.920042668750377,
+          "meanScore": 5.4436512580577565
+        },
+        {
+          "fechaHora": "2022-01-18 12:17:00",
+          "windowId": "fox_20220118_121700",
+          "anomalyCount": 8459,
+          "suspiciousDevices": 3,
+          "affectedServices": 8458,
+          "maxScore": 5.9574893899767085,
+          "meanScore": 5.448857407719897
+        },
+        {
+          "fechaHora": "2022-01-18 12:00:00",
+          "windowId": "fox_20220118_120000",
+          "anomalyCount": 3013,
+          "suspiciousDevices": 1,
+          "affectedServices": 3013,
+          "maxScore": 5.531756718610987,
+          "meanScore": 5.459643039713862
+        },
+        {
+          "fechaHora": "2022-01-18 12:01:00",
+          "windowId": "fox_20220118_120100",
+          "anomalyCount": 2986,
+          "suspiciousDevices": 1,
+          "affectedServices": 2986,
+          "maxScore": 5.5403787555157455,
+          "meanScore": 5.463628025555007
+        },
+        {
+          "fechaHora": "2022-01-18 12:02:00",
+          "windowId": "fox_20220118_120200",
+          "anomalyCount": 2031,
+          "suspiciousDevices": 1,
+          "affectedServices": 2031,
+          "maxScore": 5.502141634002426,
+          "meanScore": 5.459783515971482
+        },
+        {
+          "fechaHora": "2022-01-19 06:31:00",
+          "windowId": "fox_20220119_063100",
+          "anomalyCount": 6,
+          "suspiciousDevices": 2,
+          "affectedServices": 4,
+          "maxScore": 5.319377850043066,
+          "meanScore": 2.716322402146274
+        },
+        {
+          "fechaHora": "2022-01-18 09:51:00",
+          "windowId": "fox_20220118_095100",
+          "anomalyCount": 6,
+          "suspiciousDevices": 2,
+          "affectedServices": 3,
+          "maxScore": 1.3608827500775882,
+          "meanScore": 1.1982847268482024
+        },
+        {
+          "fechaHora": "2022-01-19 07:03:00",
+          "windowId": "fox_20220119_070300",
+          "anomalyCount": 5,
+          "suspiciousDevices": 3,
+          "affectedServices": 5,
+          "maxScore": 4.410372090081384,
+          "meanScore": 3.095022628072708
+        },
+        {
+          "fechaHora": "2022-01-18 10:05:00",
+          "windowId": "fox_20220118_100500",
+          "anomalyCount": 5,
+          "suspiciousDevices": 1,
+          "affectedServices": 5,
+          "maxScore": 4.0914049687734035,
+          "meanScore": 1.8874465367928945
+        },
+        {
+          "fechaHora": "2022-01-18 12:50:00",
+          "windowId": "fox_20220118_125000",
+          "anomalyCount": 5,
+          "suspiciousDevices": 2,
+          "affectedServices": 3,
+          "maxScore": 2.5252987643231246,
+          "meanScore": 1.6437070292084541
+        },
+        {
+          "fechaHora": "2022-01-18 13:33:00",
+          "windowId": "fox_20220118_133300",
+          "anomalyCount": 4,
+          "suspiciousDevices": 2,
+          "affectedServices": 3,
+          "maxScore": 4.893981681749679,
+          "meanScore": 2.139612848189842
+        },
+        {
+          "fechaHora": "2022-01-18 08:06:00",
+          "windowId": "fox_20220118_080600",
+          "anomalyCount": 4,
+          "suspiciousDevices": 2,
+          "affectedServices": 2,
+          "maxScore": 4.8735382155272156,
+          "meanScore": 2.982401301402511
+        },
+        {
+          "fechaHora": "2022-01-18 09:21:00",
+          "windowId": "fox_20220118_092100",
+          "anomalyCount": 4,
+          "suspiciousDevices": 3,
+          "affectedServices": 4,
+          "maxScore": 4.788067239223756,
+          "meanScore": 2.573435337854056
+        },
+        {
+          "fechaHora": "2022-01-19 05:53:00",
+          "windowId": "fox_20220119_055300",
+          "anomalyCount": 4,
+          "suspiciousDevices": 2,
+          "affectedServices": 4,
+          "maxScore": 4.39579149638443,
+          "meanScore": 2.7404642863952278
+        },
+        {
+          "fechaHora": "2022-01-18 09:53:00",
+          "windowId": "fox_20220118_095300",
+          "anomalyCount": 4,
+          "suspiciousDevices": 3,
+          "affectedServices": 4,
+          "maxScore": 4.363343675040303,
+          "meanScore": 3.567404831920781
+        },
+        {
+          "fechaHora": "2022-01-19 14:44:00",
+          "windowId": "fox_20220119_144400",
+          "anomalyCount": 4,
+          "suspiciousDevices": 3,
+          "affectedServices": 3,
+          "maxScore": 4.234749247066832,
+          "meanScore": 1.8529239900769359
+        },
+        {
+          "fechaHora": "2022-01-18 10:01:00",
+          "windowId": "fox_20220118_100100",
+          "anomalyCount": 4,
+          "suspiciousDevices": 1,
+          "affectedServices": 4,
+          "maxScore": 3.9865092822633645,
+          "meanScore": 2.037353630083677
+        },
+        {
+          "fechaHora": "2022-01-19 06:45:00",
+          "windowId": "fox_20220119_064500",
+          "anomalyCount": 4,
+          "suspiciousDevices": 2,
+          "affectedServices": 3,
+          "maxScore": 1.5767219316008032,
+          "meanScore": 1.264222267676714
+        },
+        {
+          "fechaHora": "2022-01-19 16:24:00",
+          "windowId": "fox_20220119_162400",
+          "anomalyCount": 4,
+          "suspiciousDevices": 2,
+          "affectedServices": 2,
+          "maxScore": 1.2591491672589206,
+          "meanScore": 1.199419419630496
+        },
+        {
+          "fechaHora": "2022-01-18 10:02:00",
+          "windowId": "fox_20220118_100200",
+          "anomalyCount": 3,
+          "suspiciousDevices": 1,
+          "affectedServices": 3,
+          "maxScore": 5.357743622671258,
+          "meanScore": 2.8836972178187934
+        }
+      ]
+    }
+  }
+}

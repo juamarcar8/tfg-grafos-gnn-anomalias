@@ -1,30 +1,65 @@
-﻿# Python
-__pycache__/
-*.pyc
-.ipynb_checkpoints/
+# Contexto local de asistentes
+AGENTS.md
+
+# Python
+**/__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+**/.ipynb_checkpoints/
 
 # Entornos y secretos
 .env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 .venv/
+venv/
 
-# Datos raw y generados
-tfg-gnn/data/raw/fox/*.csv
-tfg-gnn/data/processed/**/*.csv
-tfg-gnn/data/graphids/**/*.csv
-tfg-gnn/data/gnn/*.csv
-tfg-gnn/data/gnn/*.json
-tfg-gnn/data/alerts/*.png
+# Dependencias y compilados del frontend NVL
+**/node_modules/
+tfg-gnn/reports_nvl/dist/
 
-# Modelos entrenados
-tfg-gnn/models/*.pt
-tfg-gnn/models/**/*.pt
+# Datasets y artefactos masivos regenerables
+tfg-gnn/data/raw/
+tfg-gnn/data/processed/
+tfg-gnn/data/graphids/
+tfg-gnn/data/gnn/
+tfg-gnn/data/analysis/
+tfg-gnn/data/alerts/
+tfg-gnn/data/neo4j/
 
-# Exports grandes de Neo4j
-tfg-neo4j/exports/*
+# Informes completos regenerables. Se conservan en Git los resúmenes curados.
+tfg-gnn/data/reports/analysis_report/
+tfg-gnn/data/reports/final_report/
+tfg-gnn/data/reports/neo4j_diagnostics/
+tfg-gnn/data/reports/neo4j_manual_design/
+tfg-gnn/data/reports/neo4j_nvl/
+tfg-gnn/data/reports/neo4j_nvl_fold3/
 
-# Logs
+# Exports locales de Neo4j
+tfg-neo4j/exports/
+
+# Temporales, logs y copias de trabajo
+_tmp_*/
+tmp/
 *.log
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*.rej
 
-# Sistema
+# Sistema y editores
 .DS_Store
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/

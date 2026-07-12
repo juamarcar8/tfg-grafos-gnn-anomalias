@@ -1,0 +1,123 @@
+{
+  "name": "01 - Importar ventanas temporales a Neo4j",
+  "nodes": [
+    {
+      "id": "32afc2ae-3eda-4338-bf29-a0756b90e41a",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "4553c714-2a49-40cf-8f10-56e71e9454a2",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://TFG-gnn:8000/health",
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "dccb5025-e3e5-45e2-9aa3-d95b35bc1c35",
+      "name": "Importar NetFlow a Neo4j",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://TFG-gnn:8000/neo4j/import-netflow-windows",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": {
+          "input_csv": "data/processed/fox/netflow_fox.csv",
+          "resetDatabase": false,
+          "window_size_seconds": 60
+        },
+        "response": {
+          "response": {
+            "responseFormat": "json"
+          }
+        },
+        "options": {
+          "timeout": 1200000
+        }
+      }
+    },
+    {
+      "id": "f43299be-ae0e-4b1d-bc8b-3288b48a68b8",
+      "name": "Resumen final",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d=$input.first().json; if(d.validation!=='NETFLOW NEO4J IMPORT OK') throw new Error('import fallido'); return [{json:d}];"
+      }
+    }
+  ],
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "Importar NetFlow a Neo4j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Importar NetFlow a Neo4j": {
+      "main": [
+        [
+          {
+            "node": "Resumen final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": []
+}

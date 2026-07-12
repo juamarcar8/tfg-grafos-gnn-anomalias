@@ -1,0 +1,141 @@
+{
+  "title": "Zonas FOX",
+  "description": "Relación de frontera entre zonas de la red FOX. Contexto reutilizado para la vista Fold 3; no depende de los scores.",
+  "nodes": [
+    {
+      "id": "fox_zone_internet",
+      "caption": "INTERNET EXTERNO",
+      "label": "INTERNET EXTERNO",
+      "type": "TopoZone",
+      "group": "fox_zone_internet",
+      "x": 80,
+      "y": 380,
+      "fixed": true,
+      "pinned": true,
+      "color": "#2563eb",
+      "size": 118,
+      "properties": {
+        "display": "INTERNET EXTERNO",
+        "topoId": "fox_zone_internet",
+        "name": "INTERNET EXTERNO | 192.168.0.0/16",
+        "caption": "INTERNET EXTERNO",
+        "description": "Red externa observada",
+        "order": 1,
+        "shortCaption": "INTERNET EXTERNO",
+        "zone": "fox_zone_internet"
+      }
+    },
+    {
+      "id": "fox_zone_dmz",
+      "caption": "DMZ",
+      "label": "DMZ",
+      "type": "TopoZone",
+      "group": "fox_zone_dmz",
+      "x": 960,
+      "y": 610,
+      "fixed": true,
+      "pinned": true,
+      "color": "#2563eb",
+      "size": 118,
+      "properties": {
+        "display": "DMZ",
+        "topoId": "fox_zone_dmz",
+        "name": "DMZ | 172.17.0.0/16",
+        "caption": "DMZ",
+        "description": "Zona desmilitarizada con servicios expuestos",
+        "order": 2,
+        "shortCaption": "DMZ",
+        "zone": "fox_zone_dmz"
+      }
+    },
+    {
+      "id": "fox_zone_intranet",
+      "caption": "INTRANET",
+      "label": "INTRANET",
+      "type": "TopoZone",
+      "group": "fox_zone_intranet",
+      "x": 960,
+      "y": 170,
+      "fixed": true,
+      "pinned": true,
+      "color": "#2563eb",
+      "size": 118,
+      "properties": {
+        "display": "INTRANET",
+        "topoId": "fox_zone_intranet",
+        "name": "INTRANET | 10.35.0.0/16",
+        "caption": "INTRANET",
+        "description": "Red interna protegida",
+        "order": 3,
+        "shortCaption": "INTRANET",
+        "zone": "fox_zone_intranet"
+      }
+    },
+    {
+      "id": "fox_zone_other",
+      "caption": "OTROS ENDPOINTS",
+      "label": "OTROS ENDPOINTS",
+      "type": "TopoZone",
+      "group": "fox_zone_other",
+      "x": 520,
+      "y": 760,
+      "fixed": true,
+      "pinned": true,
+      "color": "#2563eb",
+      "size": 118,
+      "properties": {
+        "topoId": "fox_zone_other",
+        "name": "OTROS ENDPOINTS | fuera del contexto",
+        "description": "IPs activas observadas fuera de las subredes principales",
+        "order": 4,
+        "shortCaption": "OTROS ENDPOINTS",
+        "zone": "fox_zone_other"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "synthetic-zone-link:fox_zone_internet->fox_zone_dmz",
+      "from": "fox_zone_internet",
+      "to": "fox_zone_dmz",
+      "caption": "firewall",
+      "label": "firewall",
+      "type": "CONNECTED_TO",
+      "color": "#f97316",
+      "width": 2.6,
+      "properties": {
+        "source": "synthetic_json_only",
+        "note": "Enlace visual de presentación; no se escribió en Neo4j."
+      }
+    },
+    {
+      "id": "synthetic-zone-link:fox_zone_internet->fox_zone_intranet",
+      "from": "fox_zone_internet",
+      "to": "fox_zone_intranet",
+      "caption": "firewall",
+      "label": "firewall",
+      "type": "CONNECTED_TO",
+      "color": "#f97316",
+      "width": 2.6,
+      "properties": {
+        "source": "synthetic_json_only",
+        "note": "Enlace visual de presentación; no se escribió en Neo4j."
+      }
+    },
+    {
+      "id": "synthetic-zone-link:fox_zone_dmz->fox_zone_intranet",
+      "from": "fox_zone_dmz",
+      "to": "fox_zone_intranet",
+      "caption": "frontera interna",
+      "label": "frontera interna",
+      "type": "CONNECTED_TO",
+      "color": "#f97316",
+      "width": 2.6,
+      "properties": {
+        "source": "synthetic_json_only",
+        "note": "Enlace visual de presentación; no se escribió en Neo4j."
+      }
+    }
+  ],
+  "tables": {}
+}

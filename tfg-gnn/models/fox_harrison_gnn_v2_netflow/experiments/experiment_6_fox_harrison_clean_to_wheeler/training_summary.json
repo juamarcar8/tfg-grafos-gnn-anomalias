@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "experimentId": "experiment_6_fox_harrison_clean_to_wheeler",
+  "modelType": "pyg_gnn_v2_netflow",
+  "trainScenarios": [
+    "fox",
+    "harrison_clean"
+  ],
+  "testScenario": "wheeler",
+  "foxTrainEdges": 35732,
+  "harrisonCleanTrainEdges": 69676,
+  "trainEdgesCombined": 105408,
+  "wheelerRelationWindows": 143171,
+  "threshold": 2.193077807426453,
+  "metrics": {
+    "true_positives": 43855,
+    "false_positives": 5809,
+    "true_negatives": 88559,
+    "false_negatives": 4948,
+    "precision": 0.8830339884020618,
+    "recall": 0.898612790197324,
+    "f1_score": 0.8907552784181503,
+    "f1": 0.8907552784181503,
+    "pr_auc": 0.954827068586956,
+    "roc_auc": 0.9589709230188065,
+    "threshold": 2.193077807426453,
+    "anomalies_detected": 49664,
+    "anomaly_rate": 0.346885891695944,
+    "scored_relation_windows": 143171,
+    "experiment": "experiment_6_fox_harrison_clean_to_wheeler",
+    "threshold_source": "FOX+HARRISON clean train p99"
+  },
+  "metricsWithoutDnsteal": {
+    "true_positives_without_dnsteal": 43855,
+    "false_positives_without_dnsteal": 5809,
+    "true_negatives_without_dnsteal": 88559,
+    "false_negatives_without_dnsteal": 300,
+    "precision_without_dnsteal": 0.8830339884020618,
+    "recall_without_dnsteal": 0.9932057524629148,
+    "f1_score_without_dnsteal": 0.9348852577836047,
+    "f1": 0.9348852577836047,
+    "pr_auc": 0.9957151773053762,
+    "roc_auc": 0.9945118838182134,
+    "threshold": 2.193077807426453,
+    "anomalies_detected_without_dnsteal": 49664,
+    "anomaly_rate": 0.35852529904781155,
+    "scored_relation_windows": 138523,
+    "rows_without_dnsteal": 138523,
+    "dnsteal_rows_removed": 4648,
+    "definition": "metrics_without_dnsteal_gt_only"
+  },
+  "phaseRecall": [
+    {
+      "attack_phase": "network_scans",
+      "ground_truth_relation_windows": 34108,
+      "detected_relation_windows": 34105,
+      "missed_relation_windows": 3,
+      "recall": 0.9999120440952269,
+      "mean_score": 18.216633577017287,
+      "max_score": 18.63094139099121
+    },
+    {
+      "attack_phase": "service_scans",
+      "ground_truth_relation_windows": 6484,
+      "detected_relation_windows": 6458,
+      "missed_relation_windows": 26,
+      "recall": 0.9959901295496607,
+      "mean_score": 18.275342367575686,
+      "max_score": 19.753217697143555
+    },
+    {
+      "attack_phase": "wpscan",
+      "ground_truth_relation_windows": 3,
+      "detected_relation_windows": 3,
+      "missed_relation_windows": 0,
+      "recall": 1.0,
+      "mean_score": 4.373777071634929,
+      "max_score": 5.854836463928223
+    },
+    {
+      "attack_phase": "dirb",
+      "ground_truth_relation_windows": 52,
+      "detected_relation_windows": 41,
+      "missed_relation_windows": 11,
+      "recall": 0.7884615384615384,
+      "mean_score": 5.206281978350419,
+      "max_score": 7.890164375305176
+    },
+    {
+      "attack_phase": "webshell",
+      "ground_truth_relation_windows": 2,
+      "detected_relation_windows": 2,
+      "missed_relation_windows": 0,
+      "recall": 1.0,
+      "mean_score": 5.313143730163574,
+      "max_score": 5.854836463928223
+    },
+    {
+      "attack_phase": "cracking",
+      "ground_truth_relation_windows": 3234,
+      "detected_relation_windows": 3233,
+      "missed_relation_windows": 1,
+      "recall": 0.9996907854050712,
+      "mean_score": 18.148662898373885,
+      "max_score": 19.547136306762695
+    },
+    {
+      "attack_phase": "reverse_shell",
+      "ground_truth_relation_windows": 0,
+      "detected_relation_windows": 0,
+      "missed_relation_windows": 0,
+      "recall": null,
+      "mean_score": null,
+      "max_score": null
+    },
+    {
+      "attack_phase": "privilege_escalation",
+      "ground_truth_relation_windows": 0,
+      "detected_relation_windows": 0,
+      "missed_relation_windows": 0,
+      "recall": null,
+      "mean_score": null,
+      "max_score": null
+    },
+    {
+      "attack_phase": "service_stop",
+      "ground_truth_relation_windows": 0,
+      "detected_relation_windows": 0,
+      "missed_relation_windows": 0,
+      "recall": null,
+      "mean_score": null,
+      "max_score": null
+    },
+    {
+      "attack_phase": "dnsteal",
+      "ground_truth_relation_windows": 4648,
+      "detected_relation_windows": 0,
+      "missed_relation_windows": 4648,
+      "recall": 0.0,
+      "mean_score": 0.9426830969430289,
+      "max_score": 2.0867295265197754
+    }
+  ],
+  "trainCleaningAudit": {
+    "status": "ok",
+    "harrisonFirstAttack": "2022-02-08 07:05:00",
+    "harrisonPreAttackRelationWindowsInitial": 76103,
+    "removedByAttacker": 6427,
+    "removedByGroundTruthMalicious": 0,
+    "finalHarrisonCleanTrainRelationWindows": 69676,
+    "labelsRemoved": {
+      "data exfiltration": 6185,
+      "NTP": 187,
+      "benign DNS - attacker requesting updates": 20,
+      "browsing/update": 20,
+      "bootp": 9,
+      "broken flow - benign": 7
+    },
+    "attackerExcluded": "172.28.192.242",
+    "remainingAttackerRows": 0,
+    "remainingGroundTruthAnomalies": 0,
+    "noHarrisonAttackerInTrain": true,
+    "noMaliciousGroundTruthInTrain": true,
+    "validation": "HARRISON CLEAN TRAIN AUDIT OK"
+  },
+  "leakageAudit": {
+    "status": "ok",
+    "forbiddenColumnsDetected": [],
+    "forbiddenFeaturesDetected": [],
+    "validationCsvUsedOnlyForEvaluation": true,
+    "groundTruthUsedForTrainingCleaningOnly": true,
+    "wheelerUsedForTraining": false,
+    "result": "OK"
+  },
+  "neo4jWritten": false,
+  "activeModelUpdated": false,
+  "validation": "MULTI SCENARIO FOX HARRISON TO WHEELER OK"
+}

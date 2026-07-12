@@ -1,0 +1,78 @@
+{
+  "script": "tfg-gnn/scripts/gnn/train_score_evaluate_netflow.py",
+  "modelType": "pyg_gnn_v2_netflow",
+  "dataSource": "data/processed/fox/netflow_fox.csv",
+  "validationSource": "data/processed/fox/validacion_fox.csv",
+  "relationWindowGroupBy": [
+    "window_id",
+    "window_start",
+    "window_end",
+    "src_ip",
+    "dst_ip",
+    "dst_port",
+    "protocol",
+    "serviceId"
+  ],
+  "nodeFeatureColumns": [
+    "is_device",
+    "is_service",
+    "log_train_bytes_out",
+    "log_train_packets_out",
+    "log_train_flows_out",
+    "log_train_service_fanout",
+    "log_train_bytes_in",
+    "log_train_packets_in",
+    "log_train_flows_in",
+    "log_train_source_indegree"
+  ],
+  "edgeFeatureColumns": [
+    "log_total_bytes",
+    "log_total_packets",
+    "flows",
+    "duration_sec",
+    "avg_bytes_per_flow",
+    "avg_packets_per_flow",
+    "dst_port_log",
+    "proto_tcp",
+    "proto_udp",
+    "source_tcp_complete",
+    "source_tcp_nocomplete",
+    "source_udp_complete",
+    "relation_frequency_prior",
+    "src_fanout_prior",
+    "dst_service_indegree_prior",
+    "is_relation_first_seen"
+  ],
+  "forbiddenFeatureFamilies": [
+    "labels",
+    "roles",
+    "networks",
+    "attack_phase",
+    "attacker",
+    "malicious",
+    "scope",
+    "serviceKind",
+    "contexto empresarial"
+  ],
+  "usesPytorchGeometric": true,
+  "usesMessagePassing": true,
+  "usesEdgeIndex": true,
+  "usesEdgeAttr": true,
+  "preferredConvType": "GINEConv",
+  "validationJoinKey": "window_id|src_ip|dst_ip|dst_port|protocol",
+  "fold3": {
+    "trainStart": "2022-01-15T00:00:00",
+    "trainEnd": "2022-01-17T09:04:45",
+    "testStart": "2022-01-17T09:04:46",
+    "testEnd": "2022-01-19T23:59:59",
+    "excludedIpsFromTrain": [
+      "192.168.130.77"
+    ],
+    "excludedIpsFromTest": []
+  },
+  "thresholdMethod": "train_percentile",
+  "thresholdPercentile": 99.0,
+  "groundTruthUsage": "solo limpieza de train, evaluación y reporting",
+  "neo4jParityRisk": "Neo4j almacena relation-windows agregadas; si alguna estadística se importó con semántica distinta, la paridad numérica puede mostrar diferencias documentables.",
+  "validation": "ORIGINAL PIPELINE FEATURE AUDIT OK"
+}

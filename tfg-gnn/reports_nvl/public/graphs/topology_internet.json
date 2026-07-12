@@ -1,0 +1,242 @@
+{
+  "title": "Topología INTERNET EXTERNO",
+  "description": "Activos conocidos contenidos en la zona externa observada. Contexto reutilizado para la vista Fold 3; no depende de los scores.",
+  "nodes": [
+    {
+      "id": "fox_zone_internet",
+      "caption": "INTERNET EXTERNO",
+      "label": "INTERNET EXTERNO",
+      "type": "TopoZone",
+      "group": "fox_zone_internet",
+      "x": 80,
+      "y": 380,
+      "fixed": true,
+      "pinned": true,
+      "color": "#2563eb",
+      "size": 118,
+      "properties": {
+        "display": "INTERNET EXTERNO",
+        "topoId": "fox_zone_internet",
+        "name": "INTERNET EXTERNO | 192.168.0.0/16",
+        "caption": "INTERNET EXTERNO",
+        "description": "Red externa observada",
+        "order": 1,
+        "shortCaption": "INTERNET EXTERNO",
+        "zone": "fox_zone_internet"
+      }
+    },
+    {
+      "id": "fox_asset_external_mail_1",
+      "caption": "Mail\n192.168.128.170",
+      "label": "Mail\n192.168.128.170",
+      "type": "TopoAsset",
+      "group": "fox_zone_internet",
+      "x": -120,
+      "y": 230,
+      "fixed": true,
+      "pinned": true,
+      "color": "#38bdf8",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_external_mail_1",
+        "ip": "192.168.128.170",
+        "display": "Mail externo 1 | 192.168.128.170",
+        "name": "Mail externo 1 | 192.168.128.170",
+        "caption": "Mail externo 1 | 192.168.128.170",
+        "type": "mail",
+        "shortCaption": "Mail",
+        "zone": "fox_zone_internet",
+        "captionWithIp": "Mail\n192.168.128.170"
+      }
+    },
+    {
+      "id": "fox_asset_external_mail_4",
+      "caption": "Mail\n192.168.131.228",
+      "label": "Mail\n192.168.131.228",
+      "type": "TopoAsset",
+      "group": "fox_zone_internet",
+      "x": 30,
+      "y": 230,
+      "fixed": true,
+      "pinned": true,
+      "color": "#38bdf8",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_external_mail_4",
+        "ip": "192.168.131.228",
+        "display": "Mail externo 4 | 192.168.131.228",
+        "name": "Mail externo 4 | 192.168.131.228",
+        "caption": "Mail externo 4 | 192.168.131.228",
+        "type": "mail",
+        "shortCaption": "Mail",
+        "zone": "fox_zone_internet",
+        "captionWithIp": "Mail\n192.168.131.228"
+      }
+    },
+    {
+      "id": "fox_asset_external_mail_2",
+      "caption": "Mail\n192.168.128.195",
+      "label": "Mail\n192.168.128.195",
+      "type": "TopoAsset",
+      "group": "fox_zone_internet",
+      "x": -270,
+      "y": 335,
+      "fixed": true,
+      "pinned": true,
+      "color": "#38bdf8",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_external_mail_2",
+        "ip": "192.168.128.195",
+        "display": "Mail externo 2 | 192.168.128.195",
+        "name": "Mail externo 2 | 192.168.128.195",
+        "caption": "Mail externo 2 | 192.168.128.195",
+        "type": "mail",
+        "shortCaption": "Mail",
+        "zone": "fox_zone_internet",
+        "captionWithIp": "Mail\n192.168.128.195"
+      }
+    },
+    {
+      "id": "fox_asset_external_dns",
+      "caption": "DNS\n192.168.255.254",
+      "label": "DNS\n192.168.255.254",
+      "type": "TopoAsset",
+      "group": "fox_zone_internet",
+      "x": -120,
+      "y": 335,
+      "fixed": true,
+      "pinned": true,
+      "color": "#eab308",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_external_dns",
+        "display": "DNS externo | 192.168.255.254",
+        "ip": "192.168.255.254",
+        "name": "DNS externo | 192.168.255.254",
+        "caption": "DNS externo | 192.168.255.254",
+        "type": "dns",
+        "shortCaption": "DNS",
+        "zone": "fox_zone_internet",
+        "captionWithIp": "DNS\n192.168.255.254"
+      }
+    },
+    {
+      "id": "fox_asset_external_mail_3",
+      "caption": "Mail\n192.168.129.212",
+      "label": "Mail\n192.168.129.212",
+      "type": "TopoAsset",
+      "group": "fox_zone_internet",
+      "x": 30,
+      "y": 335,
+      "fixed": true,
+      "pinned": true,
+      "color": "#38bdf8",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_external_mail_3",
+        "ip": "192.168.129.212",
+        "display": "Mail externo 3 | 192.168.129.212",
+        "name": "Mail externo 3 | 192.168.129.212",
+        "caption": "Mail externo 3 | 192.168.129.212",
+        "type": "mail",
+        "shortCaption": "Mail",
+        "zone": "fox_zone_internet",
+        "captionWithIp": "Mail\n192.168.129.212"
+      }
+    },
+    {
+      "id": "fox_asset_external_firewall",
+      "caption": "Firewall\n192.168.128.4",
+      "label": "Firewall\n192.168.128.4",
+      "type": "TopoAsset",
+      "group": "fox_zone_internet",
+      "x": 350,
+      "y": 380,
+      "fixed": true,
+      "pinned": true,
+      "color": "#f97316",
+      "size": 70,
+      "properties": {
+        "assetId": "fox_asset_external_firewall",
+        "ip": "192.168.128.4",
+        "display": "Firewall externo | 192.168.128.4",
+        "name": "Firewall externo | 192.168.128.4",
+        "caption": "Firewall externo | 192.168.128.4",
+        "type": "firewall",
+        "shortCaption": "Firewall",
+        "zone": "fox_zone_internet",
+        "captionWithIp": "Firewall\n192.168.128.4"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180695",
+      "from": "fox_zone_internet",
+      "to": "fox_asset_external_mail_1",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180698",
+      "from": "fox_zone_internet",
+      "to": "fox_asset_external_mail_4",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180696",
+      "from": "fox_zone_internet",
+      "to": "fox_asset_external_mail_2",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180699",
+      "from": "fox_zone_internet",
+      "to": "fox_asset_external_dns",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180697",
+      "from": "fox_zone_internet",
+      "to": "fox_asset_external_mail_3",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180690",
+      "from": "fox_zone_internet",
+      "to": "fox_asset_external_firewall",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    }
+  ],
+  "tables": {}
+}

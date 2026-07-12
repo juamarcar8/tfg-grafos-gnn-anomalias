@@ -1,0 +1,58 @@
+{
+  "node_feature_columns": [
+    "is_device",
+    "is_service",
+    "log_train_bytes_out",
+    "log_train_packets_out",
+    "log_train_flows_out",
+    "log_train_service_fanout",
+    "log_train_bytes_in",
+    "log_train_packets_in",
+    "log_train_flows_in",
+    "log_train_source_indegree"
+  ],
+  "edge_feature_columns": [
+    "log_total_bytes",
+    "log_total_packets",
+    "flows",
+    "duration_sec",
+    "avg_bytes_per_flow",
+    "avg_packets_per_flow",
+    "dst_port_log",
+    "proto_tcp",
+    "proto_udp",
+    "source_tcp_complete",
+    "source_tcp_nocomplete",
+    "source_udp_complete",
+    "relation_frequency_prior",
+    "src_fanout_prior",
+    "dst_service_indegree_prior",
+    "is_relation_first_seen"
+  ],
+  "forbiddenFeatureColumnsUsed": [],
+  "validationCsvUsedOnlyForEvaluation": true,
+  "groundTruthUsedForTrainingCleaningOnly": true,
+  "noGroundTruthFeatures": true,
+  "trainCleaningAudit": {
+    "status": "ok",
+    "harrisonFirstAttack": "2022-02-08 07:05:00",
+    "harrisonPreAttackRelationWindowsInitial": 76103,
+    "removedByAttacker": 6427,
+    "removedByGroundTruthMalicious": 0,
+    "finalHarrisonCleanTrainRelationWindows": 69676,
+    "labelsRemoved": {
+      "data exfiltration": 6185,
+      "NTP": 187,
+      "benign DNS - attacker requesting updates": 20,
+      "browsing/update": 20,
+      "bootp": 9,
+      "broken flow - benign": 7
+    },
+    "attackerExcluded": "172.28.192.242",
+    "remainingAttackerRows": 0,
+    "remainingGroundTruthAnomalies": 0,
+    "noHarrisonAttackerInTrain": true,
+    "noMaliciousGroundTruthInTrain": true,
+    "validation": "HARRISON CLEAN TRAIN AUDIT OK"
+  }
+}

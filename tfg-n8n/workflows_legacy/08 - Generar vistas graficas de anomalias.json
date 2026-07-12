@@ -1,0 +1,327 @@
+{
+  "name": "08 - Generar vistas gráficas de anomalías",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Workflow 08 - Generar vistas gráficas de anomalías\n\nConstruye una capa de explicabilidad gráfica a partir de los scores GNN ya importados en Neo4j.\n\nNo reentrena el modelo, no preprocesa CSVs y no resetea Neo4j.",
+        "height": 288,
+        "width": 512
+      },
+      "id": "1b53f744-ff78-4b99-9d85-522f84417fe6",
+      "name": "Objetivo del Workflow 08",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Artefactos generados\n\nEl endpoint exporta JSON listos para Neo4j Browser y una futura web Flask:\n\n- topology_overview.json\n- top_anomaly_subgraphs.json\n- attack_sequence.json\n- suspicious_ip_profiles.json\n- affected_services.json\n- anomaly_cases.json\n- neo4j_demo_queries.cypher\n- neo4j_visual_queries.cypher\n\nAdemás crea una capa Neo4j Viz* separada para capturas legibles.",
+        "height": 368,
+        "width": 560
+      },
+      "id": "201f2ef5-7555-4d7f-90e7-fc7fdbf13865",
+      "name": "Artefactos Workflow 08",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# Validación\n\nEl workflow termina correctamente si:\n\n- status = ok\n- validation = GRAPH VIEWS OK\n- anomalyRelationships = 5294 (modelo activo PyG v2)\n- anomalyCases = 50\n- visualGraphsValidation = VISUAL GRAPHS OK\n- visualGraphsGenerated >= 4\n- las vistas Viz* pueden incluir timeline, impacto, casos críticos y topología/scope\n- todos los artefactos existen y no están vacíos\n\nAnomalyCase y la capa Viz* son idempotentes.",
+        "height": 336,
+        "width": 512
+      },
+      "id": "a5318b42-45dd-476b-b38f-79fdbf07d75f",
+      "name": "Validaciones Workflow 08",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "94a6ff51-6f6b-41fb-b444-e1e453452d46",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1936,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ============================================================\n// CONFIGURACIÓN DEL WORKFLOW 08\n// ============================================================\n\nreturn [\n  {\n    json: {\n      workflowName: \"08 - Generar vistas gráficas de anomalías\",\n      api: {\n        healthUrl: \"http://TFG-gnn:8000/health\",\n        exportGraphViewsUrl: \"http://TFG-gnn:8000/analysis/export-graph-views\"\n      },\n      request: {\n        top_n: 50,\n        suspicious_ip_limit: 20,\n        affected_services_limit: 20,\n        write_neo4j_cases: true,\n        write_visual_graphs: true,\n        include_internal_communication_maps: true,\n        internal_map_max_edges: 80,\n        internal_map_top_services_per_device: 8,\n        internal_map_min_total_bytes: 1,\n        include_scenario_communication_maps: true,\n        scenario_map_max_edges: 100,\n        scenario_map_include_zero_byte_scans: true,\n        scenario_map_include_attacker: true\n      },\n      expected: {\n        activeModelType: \"pyg_gnn_v2\",\n        scoredRelationships: 101093,\n        anomalyRelationships: 5294,\n        baselineScoredRelationships: 101093,\n        pygV1ScoredRelationships: 101093,\n        pygV2ScoredRelationships: 101093,\n        topAnomalySubgraphs: 50,\n        suspiciousIpProfiles: 20,\n        affectedServices: 20,\n        anomalyCases: 50,\n        minVisualGraphsGenerated: 16,\n        internalCommunicationMapsGenerated: 6,\n        internalEmployeeDeviceCount: 5,\n        scenarioCommunicationMapsGenerated: 6,\n        knownScenarioIpsCount: 32,\n        attackerIp: \"192.168.130.77\",\n        visualGraphsValidation: \"VISUAL GRAPHS OK\",\n        validation: \"GRAPH VIEWS OK\"\n      }\n    }\n  }\n];"
+      },
+      "id": "f0681380-76fb-438c-82d8-f5282c04bb88",
+      "name": "Configuración del Workflow 08",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1696,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $node[\"Configuración del Workflow 08\"].json.api.healthUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "bf894690-0ff4-4876-b95b-fca343a9d54b",
+      "name": "Comprobar API TFG-gnn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1456,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1efb32d2-bde4-42e4-a466-fd6231dd3634",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0b68bc5d-0ef3-4cd2-845f-6f82773e5637",
+      "name": "¿API disponible?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1216,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $node[\"Configuración del Workflow 08\"].json.api.exportGraphViewsUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($node[\"Configuración del Workflow 08\"].json.request) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 600000
+        }
+      },
+      "id": "5e28d0bc-23b0-47da-9768-cdd5ded36d77",
+      "name": "Generar vistas gráficas de anomalías",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -960,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cf642c6c-fae3-4be8-a3dc-5bc0725b11b8",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "47933127-7d15-4ff5-86af-31eff7db9a49",
+              "leftValue": "={{ $json.validation }}",
+              "rightValue": "GRAPH VIEWS OK",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "01ff7fcb-e85a-4191-b9cd-85c4798ebd79",
+      "name": "¿Vistas generadas correctamente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ============================================================\n// VALIDAR RESUMEN DE VISTAS GRÁFICAS\n// ============================================================\n\nconst expected = $node[\"Configuración del Workflow 08\"].json.expected;\nconst response = $json;\n\nfunction assertEqual(name, actual, expectedValue) {\n  if (actual !== expectedValue) {\n    throw new Error(`${name} incorrecto. Esperado=${expectedValue}, obtenido=${actual}`);\n  }\n}\n\nfunction assertFileOk(name, fileInfo) {\n  if (!fileInfo) throw new Error(`No se recibió información del artefacto ${name}.`);\n  if (!fileInfo.exists) throw new Error(`No existe el artefacto ${name}: ${fileInfo.path}`);\n  if ((fileInfo.size_bytes ?? 0) <= 0) throw new Error(`El artefacto ${name} existe pero está vacío: ${fileInfo.path}`);\n}\n\nif (response.status !== \"ok\") throw new Error(`El endpoint no terminó con status ok. status=${response.status}`);\nassertEqual(\"validation\", response.validation, expected.validation);\nassertEqual(\"activeModelType\", response.activeModelType, expected.activeModelType);\nassertEqual(\"scoredRelationships\", response.scoredRelationships, expected.scoredRelationships);\nassertEqual(\"anomalyRelationships\", response.anomalyRelationships, expected.anomalyRelationships);\nassertEqual(\"baselineScoredRelationships\", response.baselineScoredRelationships, expected.baselineScoredRelationships);\nassertEqual(\"pygV1ScoredRelationships\", response.pygV1ScoredRelationships, expected.pygV1ScoredRelationships);\nassertEqual(\"pygV2ScoredRelationships\", response.pygV2ScoredRelationships, expected.pygV2ScoredRelationships);\nassertEqual(\"topAnomalySubgraphs\", response.topAnomalySubgraphs, expected.topAnomalySubgraphs);\nassertEqual(\"suspiciousIpProfiles\", response.suspiciousIpProfiles, expected.suspiciousIpProfiles);\nassertEqual(\"affectedServices\", response.affectedServices, expected.affectedServices);\nassertEqual(\"anomalyCases\", response.anomalyCases, expected.anomalyCases);\nassertEqual(\"internalCommunicationMapsGenerated\", response.internalCommunicationMapsGenerated, expected.internalCommunicationMapsGenerated);\nassertEqual(\"internalEmployeeDeviceCount\", response.internalEmployeeDeviceCount, expected.internalEmployeeDeviceCount);\nassertEqual(\"scenarioCommunicationMapsGenerated\", response.scenarioCommunicationMapsGenerated, expected.scenarioCommunicationMapsGenerated);\nassertEqual(\"knownScenarioIpsCount\", response.knownScenarioIpsCount, expected.knownScenarioIpsCount);\nassertEqual(\"attackerIp\", response.attackerIp, expected.attackerIp);\nif (response.scenarioMapsOnlyKnownScenarioIps !== true) throw new Error(`scenarioMapsOnlyKnownScenarioIps debe ser true. Valor=${response.scenarioMapsOnlyKnownScenarioIps}`);\nif (response.scenarioMapsNoMassExternalIps !== true) throw new Error(`scenarioMapsNoMassExternalIps debe ser true. Valor=${response.scenarioMapsNoMassExternalIps}`);\nif (response.scenarioMapsDeviceToServiceOnly !== true) throw new Error(`scenarioMapsDeviceToServiceOnly debe ser true. Valor=${response.scenarioMapsDeviceToServiceOnly}`);\nif (response.noExternalDevicesInInternalMaps !== true) throw new Error(`noExternalDevicesInInternalMaps debe ser true. Valor=${response.noExternalDevicesInInternalMaps}`);\nif (response.noExternalServicesInInternalMaps !== true) throw new Error(`noExternalServicesInInternalMaps debe ser true. Valor=${response.noExternalServicesInInternalMaps}`);\nif (response.onlyDeviceToServiceRelationships !== true) throw new Error(`onlyDeviceToServiceRelationships debe ser true. Valor=${response.onlyDeviceToServiceRelationships}`);\nif ((response.visualGraphsGenerated ?? 0) < expected.minVisualGraphsGenerated) {\n  throw new Error(`visualGraphsGenerated insuficiente. Esperado >= ${expected.minVisualGraphsGenerated}, obtenido=${response.visualGraphsGenerated}`);\n}\nassertEqual(\"visualGraphsValidation\", response.visualGraphsValidation, expected.visualGraphsValidation);\n\nconst files = response.generatedFiles ?? {};\nfor (const name of [\n  \"graph_views_summary\",\n  \"topology_overview\",\n  \"top_anomaly_subgraphs\",\n  \"attack_sequence\",\n  \"suspicious_ip_profiles\",\n  \"affected_services\",\n  \"anomaly_cases\",\n  \"neo4j_demo_queries\",\n  \"neo4j_visual_queries\",\n  \"internal_communication_maps_summary\",\n  \"viz_internal_employees_before_attack\",\n  \"viz_internal_employees_during_attack\",\n  \"viz_internal_employees_full_dataset\",\n  \"viz_internal_enterprise_before_attack\",\n  \"viz_internal_enterprise_during_attack\",\n  \"viz_internal_enterprise_full_dataset\",\n  \"scenario_communication_maps_summary\",\n  \"viz_scenario_known_before_attack\",\n  \"viz_scenario_known_during_attack\",\n  \"viz_scenario_known_full_dataset\",\n  \"viz_scenario_attacker_during_attack\",\n  \"viz_scenario_attack_path_summary\",\n  \"viz_scenario_scans_and_new_services\"\n]) assertFileOk(name, files[name]);\n\nreturn [{ json: {\n  status: \"ok\",\n  message: response.message,\n  outputDir: response.outputDir,\n  summaryJson: response.summaryJson,\n  activeModelType: response.activeModelType,\n  baselineScoredRelationships: response.baselineScoredRelationships,\n  pygV1ScoredRelationships: response.pygV1ScoredRelationships,\n  pygV2ScoredRelationships: response.pygV2ScoredRelationships,\n  scoredRelationships: response.scoredRelationships,\n  anomalyRelationships: response.anomalyRelationships,\n  anomalyCases: response.anomalyCases,\n  topAnomalySubgraphs: response.topAnomalySubgraphs,\n  suspiciousIpProfiles: response.suspiciousIpProfiles,\n  affectedServices: response.affectedServices,\n  neo4jCases: response.neo4jCases,\n  visualGraphsGenerated: response.visualGraphsGenerated,\n  visualGraphs: response.visualGraphs,\n  visualGraphsValidation: response.visualGraphsValidation,\n  visualQueriesCypher: response.visualQueriesCypher,\n  internalCommunicationMapsGenerated: response.internalCommunicationMapsGenerated,\n  internalCommunicationMapsSummary: response.internalCommunicationMapsSummary,\n  internalCommunicationMaps: response.internalCommunicationMaps,\n  internalEmployeeDeviceCount: response.internalEmployeeDeviceCount,\n  internalAttackerDeviceCount: response.internalAttackerDeviceCount,\n  noExternalDevicesInInternalMaps: response.noExternalDevicesInInternalMaps,\n  noExternalServicesInInternalMaps: response.noExternalServicesInInternalMaps,\n  onlyDeviceToServiceRelationships: response.onlyDeviceToServiceRelationships,\n  scenarioCommunicationMapsGenerated: response.scenarioCommunicationMapsGenerated,\n  scenarioCommunicationMapsSummary: response.scenarioCommunicationMapsSummary,\n  scenarioCommunicationMaps: response.scenarioCommunicationMaps,\n  knownScenarioIpsCount: response.knownScenarioIpsCount,\n  attackerIp: response.attackerIp,\n  attackerIncludedInScenarioMaps: response.attackerIncludedInScenarioMaps,\n  scenarioMapsOnlyKnownScenarioIps: response.scenarioMapsOnlyKnownScenarioIps,\n  scenarioMapsNoMassExternalIps: response.scenarioMapsNoMassExternalIps,\n  scenarioMapsDeviceToServiceOnly: response.scenarioMapsDeviceToServiceOnly,\n  scenarioAttackerTopRelationships: response.scenarioAttackerTopRelationships,\n  validation: response.validation\n}}];"
+      },
+      "id": "4ae1627d-0e37-4f49-aae0-618bc813c9a9",
+      "name": "Validar resumen de vistas gráficas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ============================================================\n// RESUMEN FINAL DEL WORKFLOW 08\n// ============================================================\n\nreturn [{ json: {\n  status: $json.status,\n  message: \"Workflow 08 completado correctamente. Vistas gráficas e internos agregados generados sobre el modelo activo PyG GNN v2.\",\n  outputDir: $json.outputDir,\n  summaryJson: $json.summaryJson,\n  activeModelType: $json.activeModelType,\n  baselineScoredRelationships: $json.baselineScoredRelationships,\n  pygV1ScoredRelationships: $json.pygV1ScoredRelationships,\n  pygV2ScoredRelationships: $json.pygV2ScoredRelationships,\n  scoredRelationships: $json.scoredRelationships,\n  anomalyRelationships: $json.anomalyRelationships,\n  anomalyCases: $json.anomalyCases,\n  topAnomalySubgraphs: $json.topAnomalySubgraphs,\n  suspiciousIpProfiles: $json.suspiciousIpProfiles,\n  affectedServices: $json.affectedServices,\n  neo4jCases: $json.neo4jCases,\n  visualGraphsGenerated: $json.visualGraphsGenerated,\n  visualGraphsValidation: $json.visualGraphsValidation,\n  visualQueriesCypher: $json.visualQueriesCypher,\n  visualGraphs: $json.visualGraphs,\n  internalCommunicationMapsGenerated: $json.internalCommunicationMapsGenerated,\n  internalCommunicationMapsSummary: $json.internalCommunicationMapsSummary,\n  internalCommunicationMaps: $json.internalCommunicationMaps,\n  internalEmployeeDeviceCount: $json.internalEmployeeDeviceCount,\n  internalAttackerDeviceCount: $json.internalAttackerDeviceCount,\n  noExternalDevicesInInternalMaps: $json.noExternalDevicesInInternalMaps,\n  noExternalServicesInInternalMaps: $json.noExternalServicesInInternalMaps,\n  onlyDeviceToServiceRelationships: $json.onlyDeviceToServiceRelationships,\n  scenarioCommunicationMapsGenerated: $json.scenarioCommunicationMapsGenerated,\n  scenarioCommunicationMapsSummary: $json.scenarioCommunicationMapsSummary,\n  scenarioCommunicationMaps: $json.scenarioCommunicationMaps,\n  knownScenarioIpsCount: $json.knownScenarioIpsCount,\n  attackerIp: $json.attackerIp,\n  attackerIncludedInScenarioMaps: $json.attackerIncludedInScenarioMaps,\n  scenarioMapsOnlyKnownScenarioIps: $json.scenarioMapsOnlyKnownScenarioIps,\n  scenarioMapsNoMassExternalIps: $json.scenarioMapsNoMassExternalIps,\n  scenarioMapsDeviceToServiceOnly: $json.scenarioMapsDeviceToServiceOnly,\n  scenarioAttackerTopRelationships: $json.scenarioAttackerTopRelationships,\n  validation: \"GRAPH VIEWS OK\"\n}}];"
+      },
+      "id": "1fcb2eb3-4203-41e9-88d5-cc7d7f53445d",
+      "name": "Resumen final del Workflow 08",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        128
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Configuración del Workflow 08",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración del Workflow 08": {
+      "main": [
+        [
+          {
+            "node": "Comprobar API TFG-gnn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar API TFG-gnn": {
+      "main": [
+        [
+          {
+            "node": "¿API disponible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿API disponible?": {
+      "main": [
+        [
+          {
+            "node": "Generar vistas gráficas de anomalías",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar vistas gráficas de anomalías": {
+      "main": [
+        [
+          {
+            "node": "¿Vistas generadas correctamente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Vistas generadas correctamente?": {
+      "main": [
+        [
+          {
+            "node": "Validar resumen de vistas gráficas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar resumen de vistas gráficas": {
+      "main": [
+        [
+          {
+            "node": "Resumen final del Workflow 08",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "versionId": "2e107938-cc54-4f7b-b417-0d999a5fc4a3",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "workflow08LocalExport",
+  "tags": []
+}

@@ -1,0 +1,207 @@
+{
+  "title": "Topología DMZ",
+  "description": "Activos conocidos contenidos en la DMZ. Contexto reutilizado para la vista Fold 3; no depende de los scores.",
+  "nodes": [
+    {
+      "id": "fox_zone_dmz",
+      "caption": "DMZ",
+      "label": "DMZ",
+      "type": "TopoZone",
+      "group": "fox_zone_dmz",
+      "x": 960,
+      "y": 610,
+      "fixed": true,
+      "pinned": true,
+      "color": "#2563eb",
+      "size": 118,
+      "properties": {
+        "display": "DMZ",
+        "topoId": "fox_zone_dmz",
+        "name": "DMZ | 172.17.0.0/16",
+        "caption": "DMZ",
+        "description": "Zona desmilitarizada con servicios expuestos",
+        "order": 2,
+        "shortCaption": "DMZ",
+        "zone": "fox_zone_dmz"
+      }
+    },
+    {
+      "id": "fox_asset_mail_dmz",
+      "caption": "Mail\n172.17.131.81",
+      "label": "Mail\n172.17.131.81",
+      "type": "TopoAsset",
+      "group": "fox_zone_dmz",
+      "x": 1320,
+      "y": 510,
+      "fixed": true,
+      "pinned": true,
+      "color": "#38bdf8",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_mail_dmz",
+        "display": "Mail DMZ | 172.17.131.81",
+        "ip": "172.17.131.81",
+        "name": "Mail DMZ | 172.17.131.81",
+        "caption": "Mail DMZ | 172.17.131.81",
+        "type": "mail",
+        "shortCaption": "Mail",
+        "zone": "fox_zone_dmz",
+        "captionWithIp": "Mail\n172.17.131.81"
+      }
+    },
+    {
+      "id": "fox_asset_webserver",
+      "caption": "Web\n172.17.130.37",
+      "label": "Web\n172.17.130.37",
+      "type": "TopoAsset",
+      "group": "fox_zone_dmz",
+      "x": 1490,
+      "y": 510,
+      "fixed": true,
+      "pinned": true,
+      "color": "#22c55e",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_webserver",
+        "display": "Servidor web | 172.17.130.37",
+        "ip": "172.17.130.37",
+        "name": "Servidor web | 172.17.130.37",
+        "caption": "Servidor web | 172.17.130.37",
+        "type": "web",
+        "shortCaption": "Web",
+        "zone": "fox_zone_dmz",
+        "captionWithIp": "Web\n172.17.130.37"
+      }
+    },
+    {
+      "id": "fox_asset_vpn",
+      "caption": "VPN\n172.17.130.196",
+      "label": "VPN\n172.17.130.196",
+      "type": "TopoAsset",
+      "group": "fox_zone_dmz",
+      "x": 1150,
+      "y": 615,
+      "fixed": true,
+      "pinned": true,
+      "color": "#8b5cf6",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_vpn",
+        "display": "Servidor VPN | 172.17.130.196",
+        "ip": "172.17.130.196",
+        "name": "Servidor VPN | 172.17.130.196",
+        "caption": "Servidor VPN | 172.17.130.196",
+        "type": "vpn",
+        "shortCaption": "VPN",
+        "zone": "fox_zone_dmz",
+        "captionWithIp": "VPN\n172.17.130.196"
+      }
+    },
+    {
+      "id": "fox_asset_cloud_share",
+      "caption": "Cloud\n172.17.129.140",
+      "label": "Cloud\n172.17.129.140",
+      "type": "TopoAsset",
+      "group": "fox_zone_dmz",
+      "x": 1320,
+      "y": 615,
+      "fixed": true,
+      "pinned": true,
+      "color": "#14b8a6",
+      "size": 62,
+      "properties": {
+        "assetId": "fox_asset_cloud_share",
+        "display": "Cloud share | 172.17.129.140",
+        "ip": "172.17.129.140",
+        "name": "Cloud share | 172.17.129.140",
+        "caption": "Cloud share | 172.17.129.140",
+        "type": "storage",
+        "shortCaption": "Cloud",
+        "zone": "fox_zone_dmz",
+        "captionWithIp": "Cloud\n172.17.129.140"
+      }
+    },
+    {
+      "id": "fox_asset_dmz_firewall",
+      "caption": "Firewall\n172.17.128.1",
+      "label": "Firewall\n172.17.128.1",
+      "type": "TopoAsset",
+      "group": "fox_zone_dmz",
+      "x": 560,
+      "y": 550,
+      "fixed": true,
+      "pinned": true,
+      "color": "#f97316",
+      "size": 70,
+      "properties": {
+        "assetId": "fox_asset_dmz_firewall",
+        "display": "Firewall DMZ | 172.17.128.1",
+        "ip": "172.17.128.1",
+        "name": "Firewall DMZ | 172.17.128.1",
+        "caption": "Firewall DMZ | 172.17.128.1",
+        "type": "firewall",
+        "shortCaption": "Firewall",
+        "zone": "fox_zone_dmz",
+        "captionWithIp": "Firewall\n172.17.128.1"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180689",
+      "from": "fox_zone_dmz",
+      "to": "fox_asset_mail_dmz",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180687",
+      "from": "fox_zone_dmz",
+      "to": "fox_asset_webserver",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180688",
+      "from": "fox_zone_dmz",
+      "to": "fox_asset_vpn",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180686",
+      "from": "fox_zone_dmz",
+      "to": "fox_asset_cloud_share",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    },
+    {
+      "id": "5:913ab301-f1a8-48ac-9a26-d73f1b90ca94:180685",
+      "from": "fox_zone_dmz",
+      "to": "fox_asset_dmz_firewall",
+      "caption": "",
+      "label": "",
+      "type": "CONTAINS",
+      "color": "#94a3b8",
+      "width": 0.8,
+      "properties": {}
+    }
+  ],
+  "tables": {}
+}

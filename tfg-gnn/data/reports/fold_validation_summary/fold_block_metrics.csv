@@ -1,0 +1,13 @@
+Fold,Bloque,TP,FP,TN,FN,Precision,Recall,F1,FPR
+Fold 1,test completo,26217,829,54855,2201,0.9693,0.9225,0.9454,
+Fold 1,bloque benigno,0,829,54855,0,0.0,0.0,0.0,0.0149
+Fold 1,ataque dia 17,0,12,674,1,0.0,0.0,0.0,
+Fold 1,ataque dia 18,26205,33,1128,80,0.9987,0.997,0.9978,
+Fold 2,test completo,26208,603,39707,707,0.9775,0.9737,0.9756,
+Fold 2,bloque benigno,0,603,39707,0,0.0,0.0,0.0,0.015
+Fold 2,ataque dia 17,0,12,674,1,0.0,0.0,0.0,
+Fold 2,ataque dia 18,26206,25,1136,79,0.999,0.997,0.998,
+Fold 3,test completo,26206,475,34968,140,0.9822,0.9947,0.9884,
+Fold 3,bloque benigno,0,475,34968,0,0.0,0.0,0.0,0.0134
+Fold 3,ataque dia 17,0,10,676,1,0.0,0.0,0.0,
+Fold 3,ataque dia 18,26205,23,1138,80,0.9991,0.997,0.998,
